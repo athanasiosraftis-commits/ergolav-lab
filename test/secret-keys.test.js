@@ -66,3 +66,11 @@ test('κανένα πραγματικό κλειδί στο repo: ούτε sb_se
   walk('');
   assert.deepEqual(bad, []);
 });
+
+test('εφαρμογή: στο src/config.js μόνο δημόσιο κλειδί (sb_publishable_ ή anon JWT), ποτέ μυστικό', async () => {
+  const cfg = await import('../src/config.js');
+  const k = cfg.SUPABASE_ANON_KEY;
+  assert.doesNotMatch(k, /^sb_secret_/);
+  if(k.startsWith('eyJ')) assert.equal(JSON.parse(Buffer.from(k.split('.')[1], 'base64url').toString()).role, 'anon');
+  else assert.match(k, /^sb_publishable_[A-Za-z0-9_-]{20,}$/);
+});
