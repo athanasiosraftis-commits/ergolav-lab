@@ -47,9 +47,11 @@ export function takeDraft(win = globalThis){
  * canLeave(): false = μην ξαναφορτώσεις (π.χ. προσφορά που δεν χώρεσε στη μνήμη και δεν στάλθηκε).
  * Επιστρέφει Promise με το registration (ή null).
  */
-export function registerSW({draft = () => null, bar = null, onReady = () => {}, canLeave = () => true, win = globalThis} = {}){
+// enabled: ο διακόπτης (SW_ENABLED). Παράμετρος ώστε τα tests της ροής ενημέρωσης να μην εξαρτώνται από τη θέση του
+// διακόπτη: αλλιώς, με SW_ENABLED = false, αποτύγχαναν, και το deploy του διακόπτη σταματούσε στο npm test.
+export function registerSW({draft = () => null, bar = null, onReady = () => {}, canLeave = () => true, win = globalThis, enabled = SW_ENABLED} = {}){
   if(!canRegister(win)) return Promise.resolve(null);
-  if(!SW_ENABLED) return unregisterSW(win);
+  if(!enabled) return unregisterSW(win);
   const sw = win.navigator.serviceWorker, doc = win.document;
   let wanted = false, waiting = null, last = Date.now(), had = !!sw.controller;
   // Η πρώτη εγκατάσταση κάνει «claim» τη σελίδα (controllerchange): εκεί δεν ξαναφορτώνουμε. Νέα έκδοση που μπήκε
