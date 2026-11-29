@@ -44,7 +44,7 @@ function fakeWin(){
 
 test('νέα έκδοση: μπάρα· reload ΜΟΝΟ με πάτημα, αφού σωθεί το πρόχειρο', async () => {
   const f = fakeWin();
-  await registerSW({win: f.win, bar: f.bar, draft: () => ({text: 'μπαταρία νιπτήρα', client: '', screen: 's-listen'})});
+  await registerSW({win: f.win, enabled: true, bar: f.bar, draft: () => ({text: 'μπαταρία νιπτήρα', client: '', screen: 's-listen'})});
   assert.deepEqual(f.reg.args, ['./sw.js', {scope: './', updateViaCache: 'none'}]);
   assert.equal(f.bar.hidden, false, 'φαίνεται η μπάρα');
   assert.equal(f.reloads(), 0, 'κανένα αυτόματο reload');
@@ -60,7 +60,7 @@ test('controllerchange χωρίς πάτημα (πρώτη εγκατάστασ�
   const f = fakeWin();
   f.reg.waiting = null;
   f.sw.controller = null;           // πρώτη φορά: η σελίδα δεν είχε service worker
-  await registerSW({win: f.win, bar: f.bar});
+  await registerSW({win: f.win, enabled: true, bar: f.bar});
   f.listeners.controllerchange();
   assert.equal(f.reloads(), 0);
   assert.equal(f.bar.hidden, true, 'πρώτη εγκατάσταση: καμία μπάρα');
@@ -72,7 +72,7 @@ test('controllerchange χωρίς πάτημα (πρώτη εγκατάστασ�
 test('χωρίς https: καμία εγγραφή', async () => {
   const f = fakeWin();
   f.win.location.protocol = 'http:';
-  assert.equal(await registerSW({win: f.win}), null);
+  assert.equal(await registerSW({win: f.win, enabled: true}), null);
   assert.equal(f.reg.args, undefined);
 });
 
@@ -80,7 +80,7 @@ test('πρώτη εγκατάσταση → onReady (μία φορά)· νέα �
   const f = fakeWin();
   f.reg.waiting = null; f.sw.controller = null;
   let ready = 0;
-  await registerSW({win: f.win, bar: f.bar, onReady: () => ready++});
+  await registerSW({win: f.win, enabled: true, bar: f.bar, onReady: () => ready++});
   f.listeners.controllerchange();
   f.listeners.controllerchange();
   assert.equal(ready, 1);
@@ -89,11 +89,25 @@ test('πρώτη εγκατάσταση → onReady (μία φορά)· νέα �
 test('canLeave() = false (προσφορά που δεν χώρεσε και δεν στάλθηκε): η «Ανανέωση» δεν κάνει τίποτα', async () => {
   const f = fakeWin();
   let leave = false;
-  await registerSW({win: f.win, bar: f.bar, canLeave: () => leave});
+  await registerSW({win: f.win, enabled: true, bar: f.bar, canLeave: () => leave});
   f.btn.onclick();
   assert.deepEqual(f.posted, [], 'καμία νέα έκδοση');
   assert.equal(f.reloads(), 0);
   leave = true;
   f.btn.onclick();
   assert.deepEqual(f.posted, ['skipWaiting']);
+});
+
+test('διακόπτης ανάγκης (enabled = false): καμία εγγραφή· απεγγραφή και σβήσιμο ΜΟΝΟ των caches αυτού του scope', async () => {
+  const gone = [], deleted = [];
+  const mine = {scope: 'https://a.b/ergolav-lab/', unregister: async () => gone.push('mine')};
+  const other = {scope: 'https://a.b/allo/', unregister: async () => gone.push('other')};
+  let registered = false;
+  const win = {location: {protocol: 'https:', hostname: 'a.b', href: 'https://a.b/ergolav-lab/index.html'},
+    navigator: {serviceWorker: {register: async () => { registered = true; }, getRegistrations: async () => [mine, other]}},
+    caches: {keys: async () => ['ergolav-/ergolav-lab/-v1', 'ergolav-/allo/-v1', 'kati-allo'], delete: async n => deleted.push(n)}};
+  assert.equal(await registerSW({win, enabled: false}), null);
+  assert.equal(registered, false);
+  assert.deepEqual(gone, ['mine']);
+  assert.deepEqual(deleted, ['ergolav-/ergolav-lab/-v1']);
 });
