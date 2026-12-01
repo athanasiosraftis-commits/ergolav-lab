@@ -52,8 +52,10 @@
    dig @braden.ns.cloudflare.com CNAME rsend.mail.ergolav.app
    dig @braden.ns.cloudflare.com TXT resend._domainkey.mail.ergolav.app
    ```
-   **2/12 01:30: Verified** (Ireland, eu-west-1). Μετά, στην καρτέλα **Configuration** του domain: Open tracking και Click
-   tracking **OFF** (η αόρατη εικόνα του open tracking ρίχνει τη φήμη και παρακολουθεί τον χρήστη χωρίς λόγο).
+   **2/12 01:30: Verified** (Ireland, eu-west-1). Καρτέλα **Configuration** του domain: το tracking (opens/clicks) μένει
+   **κλειστό**, γιατί ανοίγει μόνο με «Configure» και ειδικό subdomain, που δεν το κάνουμε. Η αόρατη εικόνα του open
+   tracking ρίχνει τη φήμη και παρακολουθεί τον χρήστη χωρίς λόγο. TLS: **Opportunistic** (το Enforced θα έκοβε email προς
+   servers χωρίς TLS).
 5. Προαιρετικά, αργότερα: TXT `@` με `v=spf1 -all`, γιατί το ίδιο το `ergolav.app` δεν στέλνει email. Το DMARC ξεκινά με
    `p=none` (μόνο παρακολούθηση). Μετά από 2 εβδομάδες χωρίς προβλήματα γίνεται `p=quarantine`, με ξεχωριστή απόφαση.
 6. **API Keys → Create API Key**, δύο κλειδιά, ένα για κάθε project, ώστε να ανακαλείται το καθένα χωριστά:
