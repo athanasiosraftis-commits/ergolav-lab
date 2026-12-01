@@ -38,7 +38,7 @@
 | 4 | Κρίσιμα/Υψηλά | ✗ | Μένει το H3 (και το «?» των H1/H2) |
 | 5 | XSS | ✓ | #44 |
 | 6 | CSP | ✓ | #46 |
-| 7 | Migration προσφορών | ✓ | QUOTES RLS OK σε dev/prod, pg_cron ✓, `delete-account` ✓ (διαγραφή λογαριασμού δοκιμής 29/11). Security Advisor = 0: ? |
+| 7 | Migration προσφορών | ✓ | QUOTES RLS OK σε dev/prod, pg_cron ✓, `delete-account` ✓ (διαγραφή λογαριασμού δοκιμής 29/11). Security Advisor 1/12: 0 errors, 3 warnings (βλ. «Νούμερα») |
 | 8 | Email σύνδεσης | ? | Gmail SMTP (30/ώρα). Resend, μέτρηση ορίου και inbox Gmail/Outlook: ✗ |
 | 9 | Dev και prod | ✓ | `docs/migrations.md`: dev 10/10, prod 9/10 (tech_prices σκόπιμα όχι) |
 | 10 | Κλειδιά | ? | Νέα κλειδιά ✓, Bitwarden ✓, εφαρμογή `sb_publishable` ✓ (#54), function ✓. Workflow τιμών με το νέο κλειδί: ?. Τα παλιά κλειδιά μένουν ενεργά **σκόπιμα** μέχρι μετά το launch |
@@ -56,7 +56,7 @@
 |---|---|---|
 | 0 Κρίσιμα ανοιχτά | 0 | ✓ |
 | 0 Υψηλά ανοιχτά | 1 (H3) + 2 «?» | ✗ |
-| 0 προειδοποιήσεις Security Advisor | — | ? |
+| 0 προειδοποιήσεις Security Advisor | 3 (1/12, μετά τη migration 11): 2 σκόπιμες («authenticated can execute» για `has_password`, `bump_missing_item`) + «Leaked password protection» (μόνο Pro· **απόφαση Άγγελου**) | ✗ |
 | Επαναφορά από backup < 30′ | δεν μετρήθηκε | ✗ |
 | Επιστροφή έκδοσης < 10′ | άσκηση 29/11: < 2′ (επαναφορά 25″) | ✓ |
 | p95 συγχρονισμού < 1″ με 200 χρήστες | δεν μετρήθηκε (ο συγχρονισμός είναι κλειστός) | — |
@@ -70,7 +70,7 @@
 2. ~~Άσκηση επιστροφής έκδοσης~~: έγινε 29/11, < 2′.
 3. **Uptime έλεγχος** κάθε 5′ (π.χ. δωρεάν UptimeRobot ή Better Stack) στο `https://ergolav.github.io/ergolav-lab/`, με ειδοποίηση στα κινητά και των δύο. ~10′.
 4. **Ειδοποίηση αποτυχίας workflow:** GitHub → Settings → Notifications → Actions → «Only notify for failed workflows», και για τους δύο. ~2′.
-5. **Security Advisor** στο prod → 0, ή καταγραφή κάθε προειδοποίησης εδώ.
+5. ~~Security Advisor~~: 1/12, 3 προειδοποιήσεις καταγραμμένες στα «Νούμερα»· μένει η απόφαση για το «Leaked password protection».
 6. Τα «?» αυτής της σελίδας → ✓ ή ✗.
 
 Οι στόχοι 13–15 (backup, φόρτος, Sentry) **δεν** προλαβαίνουν ως αύριο. Ο συγχρονισμός είναι κλειστός και οι
