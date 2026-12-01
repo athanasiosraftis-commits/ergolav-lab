@@ -127,7 +127,7 @@ export const refOf = (item, option) => `${item.id}|${option?.code || item.code |
 
 /**
  * Όλες οι παραλλαγές του καταλόγου ως προϊόντα για παρακολούθηση τιμών. Διαβάζεται κάθε φορά από τον κατάλογο:
- * ό,τι προστεθεί στο src/catalog.js μπαίνει αυτόματα στον επόμενο έλεγχο (με κανόνα από το όνομα, αν δεν έχει δικό του).
+ * Η σήμανση priceReview κρατά την ενδεικτική τιμή και αφήνει την αντιστοίχιση σε εκκρεμότητα.
  */
 export function catalogProducts(catalog = CATALOG, {v2 = false} = {}){
   const out = [];
@@ -135,7 +135,9 @@ export function catalogProducts(catalog = CATALOG, {v2 = false} = {}){
     for(const option of item.options || [null]){
       const base = BY_ID[item.id] || {}, own = option?.code ? BY_CODE[option.code] : null;
       const name = option ? `${item.name} ${option.label}` : item.name;
-      const kind = base.kind || ((option?.mat ?? item.mat ?? 0) > 0 ? 'product' : 'service');
+      // Το υπάρχον too-generic καταγράφει το είδος χωρίς να ξεκινήσει αντιστοίχιση.
+      const review = option?.priceReview || item.priceReview;
+      const kind = review ? 'too-generic' : base.kind || ((option?.mat ?? item.mat ?? 0) > 0 ? 'product' : 'service');
       let rule = null;
       if(kind === 'product' && (base.all || own)){
         const labelAll = base.labelStems && option ? specFor({name: option.label, unit: item.unit}).all : [];
@@ -161,6 +163,7 @@ export function catalogProducts(catalog = CATALOG, {v2 = false} = {}){
         if(!(own?.attrs && Object.keys(own.attrs).length === 0)) rule.attrs = {...auto2.attrs, ...(own?.attrs ?? {})};
       }
       out.push({ref: refOf(item, option), source: 'catalog', name, unit: item.unit, kind, rule,
+        ...(review ? {reason: 'Ενδεικτική τιμή προς έλεγχο πριν από αντιστοίχιση με προμηθευτή'} : {}),
         catalogCents: option?.mat ?? item.mat ?? 0});
     }
   }

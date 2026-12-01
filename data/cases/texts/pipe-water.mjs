@@ -54,6 +54,10 @@ export default {
       'Ενώνουμε τους σωλήνες PPR με θερμική κόλληση, στη θερμοκρασία και στον χρόνο που ορίζει ο κατασκευαστής.',
       'Τους σωλήνες PPR τους «λιώνουμε» μεταξύ τους με ειδικό εργαλείο, όπως λένε οι οδηγίες, ώστε να γίνουν ένα κομμάτι.',
       'Θερμική κόλληση PPR κατά τον κατασκευαστή.'],
+    'pipe.steps.join-metal': ['steps',
+      'Χρησιμοποιούμε εξαρτήματα κατάλληλα για το μέταλλο, τη διάμετρο και το δίκτυο. Στις μεταβάσεις μεταξύ υλικών χρησιμοποιούμε συμβατό μεταβατικό εξάρτημα.',
+      'Βάζουμε εξαρτήματα που κάνουν για τον μεταλλικό σωλήνα και ειδικό σύνδεσμο όταν αλλάζει το υλικό.',
+      'Συμβατές ενώσεις και μεταβατικά για τον μεταλλικό σωλήνα.'],
     'pipe.steps.exposed-clips': ['steps',
       'Στερεώνουμε τους σωλήνες στον τοίχο με στηρίγματα σε τακτές αποστάσεις, ίσια και παράλληλα.',
       'Πιάνουμε τους σωλήνες στον τοίχο με στηρίγματα ανά διαστήματα, ίσιους και παράλληλους.',
@@ -126,8 +130,14 @@ export default {
   },
 
   compose(a){
-    const join = a.material === 'ppr' ? 'pipe.steps.join-ppr' : 'pipe.steps.join-press', inwall = a.route === 'inwall';
-    const what = a.material === 'ppr' ? ' (PPR)' : ' (πολυστρωματικός)';
+    const connections = {
+      ppr: ['pipe.steps.join-ppr', 'PPR'],
+      multilayer: ['pipe.steps.join-press', 'πολυστρωματικός'],
+      copper: ['pipe.steps.join-metal', 'χαλκός'],
+      galvanized: ['pipe.steps.join-metal', 'γαλβανιζέ'],
+    };
+    const [join, material] = connections[a.material], inwall = a.route === 'inwall';
+    const what = ` (${material})`;
     if(a.scope === 'renovation') return {
       title: `Κατασκευή δικτύου ύδρευσης με ορατούς σωλήνες${what}`, duration: 'ενδεικτικά 1–2 ημέρες για ένα μπάνιο, ανάλογα με τα σημεία νερού',
       prerequisites: [P('prerequisites.1'), 'pipe.prerequisites.exposed-route', P('prerequisites.3')],

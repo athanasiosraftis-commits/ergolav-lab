@@ -18,7 +18,7 @@ function greek(t){
   return o;
 }
 
-const UNITS = {ενα:1,ενασ:1,μια:1,μιασ:1,δυο:2,τρια:3,τρεισ:3,τεσσερα:4,τεσσερισ:4,πεντε:5,εξι:6,
+const UNITS = {ενα:1,ενασ:1,εναν:1,μια:1,μιασ:1,δυο:2,τρια:3,τρεια:3,τρεισ:3,τεσσερα:4,τεσσερισ:4,πεντε:5,εξι:6,
   επτα:7,εφτα:7,οκτω:8,οχτω:8,εννεα:9,εννια:9};
 const TEENS = {δεκα:10,εντεκα:11,ενδεκα:11,δωδεκα:12,δεκατρια:13,δεκατρεισ:13,δεκατεσσερα:14,δεκατεσσερισ:14,
   δεκαπεντε:15,δεκαεξι:16,δεκαεξη:16,δεκαεπτα:17,δεκαεφτα:17,δεκαοκτω:18,δεκαοχτω:18,δεκαεννεα:19,δεκαεννια:19};
@@ -116,11 +116,30 @@ const SIZE_UNIT = {λιτρα:['vol','λ.',1], λιτρων:['vol','λ.',1], λ:
   εξοδων:['out','εξόδων',1], εξοδουσ:['out','εξόδων',1], εξοδοι:['out','εξόδων',1], γουρνα:['bowl','γούρνα',1], γουρνεσ:['bowl','γούρνες',1], γουρνων:['bowl','γούρνες',1]};
 const fmtNum = n => String(n).replace('.', ',');
 const dimSize = (at, a, b) => ({at, kind:'dim', v:[a, b].sort((x, y) => x - y), label:`${fmtNum(a)}×${fmtNum(b)}`});
+const DIA_WORDS = {δεκαπενταρ:15, δεκαεξαρ:16, εικοσαρ:20, πενηνταρ:50, εκατοδεκαρ:110};
+const SIZE_GENITIVE = {τριων:3, τεσσαρων:4, τεσσερων:4};
+const diameter = (at, value) => ({at, kind: 'diameter', v: [value], label: `Φ${value}`});
 
 /** Θέσεις των tokens που είναι χαρακτηριστικά (δεν γίνονται ποσότητα) και τα μεγέθη που ειπώθηκαν. */
-function attributes(tokens){
+function attributes(tokens, inchNear = () => false){
   const at = new Set(), sizes = [];
   for(let i = 0; i < tokens.length; i++){
+    const token = tokens[i], next = tokens[i + 1] || '';
+    const metric = token.match(/^(?:[φf])(\d+)$|^(\d+)αρ(?:ι|α|ια|εσ|ιου)$/);
+    const word = token.match(/^(.+αρ)(?:ι|α|ια|εσ|ιου)$/)?.[1];
+    if(metric || Object.hasOwn(DIA_WORDS, word)){
+      at.add(i); sizes.push(diameter(i, metric ? Number(metric[1] ?? metric[2]) : DIA_WORDS[word])); continue;
+    }
+    const spokenInch = /^(?:ιντσα|ιντσασ)$/.test(token) ? [1, '1"', 0]
+      : /^(?:μιση|μισησ)$/.test(token) && (/^ιντσ/.test(next) || inchNear(i) && !unitOf(next)) ? [0.5, '1/2"', /^ιντσ/.test(next) ? 1 : 0]
+      : /^(?:τρια|τρεισ)$/.test(token) && /^τεταρτ/.test(next) && (/^ιντσ/.test(tokens[i + 2] || '') || inchNear(i))
+        ? [0.75, '3/4"', /^ιντσ/.test(tokens[i + 2] || '') ? 2 : 1] : null;
+    if(spokenInch && (spokenInch[2] || inchNear(i))){
+      const [n, label, extra] = spokenInch;
+      sizes.push({at: i, kind: 'inch', v: [n], label});
+      for(let j = 0; j <= extra; j++) at.add(i + j);
+      i += extra; continue;
+    }
     const x = tokens[i].match(/^(\d+(?:[.,]\d+)?)(?:[xχ×*]|επι)(\d+(?:[.,]\d+)?)$/);   // και «30επί60» (ήταν 30 τ.μ.)
     if(x){ at.add(i); sizes.push(dimSize(i, ...[x[1], x[2]].map(v => parseFloat(v.replace(',', '.'))))); continue; }
     // Ίντσες: «1/2», «3/4"», «1"» (σπείρωμα βάνας/διακόπτη).
@@ -129,7 +148,7 @@ function attributes(tokens){
     if(amp){ at.add(i); sizes.push({at: i, kind: 'amp', v: [+amp[1]], label: `${amp[1]}A`}); continue; }
     const f = tokens[i].match(/^(\d)\/(\d{1,2})"?$/) ?? tokens[i].match(/^(\d+)()"$/);
     if(f){ const v = f[2] ? +f[1] / +f[2] : +f[1]; at.add(i); sizes.push({at: i, kind: 'inch', v: [v], label: `${f[0].replace(/"$/, '')}"`}); continue; }
-    const a = numAt(tokens, i);
+    const a = numAt(tokens, i) ?? (SIZE_GENITIVE[token] ? {n: SIZE_GENITIVE[token], end: i} : null);
     if(!a) continue;
     const b = DIM_SEP.has(tokens[a.end + 1]) ? numAt(tokens, a.end + 2) : null;
     const u = SIZE_UNIT[(tokens[a.end + 1] || '').replace(/\.$/, '')];
@@ -138,7 +157,7 @@ function attributes(tokens){
     const last = b ? b.end : u ? a.end + 1 : half ? a.end + 1 : -1;
     if(last < 0) continue;
     for(let k = i; k <= last; k++) at.add(k);
-    if(!half) sizes.push(b ? dimSize(i, a.n, b.n) : {at: i, kind: u[0], v: [Math.round(a.n * u[2] * 100) / 100], label: u[0] === 'inch' ? `${fmtNum(a.n)}"` : u[0] === 'amp' ? `${fmtNum(a.n)}A` : `${fmtNum(a.n)} ${u[1]}`});
+    if(!half) sizes.push(b ? dimSize(i, a.n, b.n) : {at: i, kind: u[0], v: [Math.round(a.n * u[2] * 100) / 100], label: u[0] === 'inch' ? `${fmtNum(a.n)}"` : u[0] === 'amp' ? `${fmtNum(a.n)}A` : `${fmtNum(a.n)} ${u[1]}`, ...(u[1] === 'χιλ.' && {millimetres: a.n})});
     i = last;
   }
   return {at, sizes};
@@ -155,10 +174,11 @@ const sameSize = (a, b) => a.kind === b.kind && a.v.join() === b.v.join();
 const sizeDist = (a, b) => a.kind !== b.kind || a.v.length !== b.v.length ? Infinity : a.v.reduce((d, x, k) => d + Math.abs(x - b.v[k]), 0);
 
 /** Οι δύο τύποι με το πιο κοντινό μέγεθος σε αυτό που ειπώθηκε (με τη σειρά του καταλόγου)· αλλιώς ο συνηθισμένος. */
-function nearest(item, said){
+function nearest(item, said, options = item.options){
   const d = o => Math.min(Infinity, ...optSizes(o).map(s => sizeDist(s, said)));
-  const near = item.options.filter(o => d(o) < Infinity).sort((a, b) => d(a) - d(b)).slice(0, 2);
-  return near.length ? near.sort((a, b) => item.options.indexOf(a) - item.options.indexOf(b)) : [item.options[item.def ?? 0]];
+  const near = options.filter(o => d(o) < Infinity).sort((a, b) => d(a) - d(b)).slice(0, 2);
+  return near.length ? near.sort((a, b) => item.options.indexOf(a) - item.options.indexOf(b))
+    : [options.find(o => o === item.options[item.def ?? 0]) ?? options[0]];
 }
 
 // Keywords σε φωνητική μορφή (υπολογίζονται μία φορά).
@@ -169,17 +189,22 @@ const PH = new Map(CATALOG.map(c => [c, {
 // Keywords δύο λέξεων («σετ ντους»): η δεύτερη λέξη ανήκει στο ίδιο υλικό και δεν πιάνει δικό της.
 const PAIRS = [...PH.values()].flatMap(p => p.kw.filter(k => k.length > 1));
 
+const QUALIFIER_LINK = new Set(['για', 'το', 'τον', 'τη', 'την', 'του', 'τησ']);
+
 function findItem(tokens, i){
-  const tok = phon(g(tokens[i])), prev = phon(g(tokens[i-1] || '')), next = [tokens[i+1], tokens[i+2]].filter(Boolean).map(t => phon(g(t)));
+  let before = i - 1;
+  while(QUALIFIER_LINK.has(tokens[before])) before--;
+  const tok = phon(g(tokens[i])), prev = phon(g(tokens[i - 1] || '')), prevContent = phon(g(tokens[before] || ''));
+  const next = [tokens[i+1], tokens[i+2]].filter(Boolean).map(t => phon(g(t)));
   const en = isLatin(tokens[i]) ? tokens[i] : null;
   if(PAIRS.some(([a, b]) => prev.startsWith(a) && tok.startsWith(b))) return undefined;
   let all;                                                                   // όλη η φράση, για keywords με context
-  const inPhrase = need => (all ??= tokens.map(t => phon(g(t)))).some(t => need.some(w => t.startsWith(w)));
+  const inPhrase = need => (all ??= tokens.map(t => [t, phon(g(t))])).some(forms => need.some(w => forms.some(t => t.startsWith(w))));
   return CATALOG.find(c => {
     const p = PH.get(c);
     const hit = (en && c.en?.includes(en)) || p.kw.some(([a, b]) => tok.startsWith(a) && (!b || (next[0] || '').startsWith(b)) &&
       (!p.ctx.has(a) || inPhrase(p.ctx.get(a))));
-    return hit && !p.not.some(w => tok.startsWith(w)) && !p.after.some(k => prev.startsWith(k)) &&
+    return hit && !p.not.some(w => tok.startsWith(w)) && !p.after.some(k => prev.startsWith(k) || prevContent.startsWith(k)) &&
       !p.before.some(k => next.some(n => n.startsWith(k)));
   });
 }
@@ -208,20 +233,29 @@ function makeLine(item, qty, tokens, qtyMissing, {dim, said} = {}){
     // Τύπος με άλλη διάσταση από αυτή που ειπώθηκε δεν μπαίνει σιωπηλά — ρωτάμε.
     const sameDim = o => o.label.startsWith(dim + ' ');
     const fits = o => !dim || !/^\d+×\d+/.test(o.label) || sameDim(o);
-    const said0 = item.options.find(o => hasAny(tokens, o.kw));
-    let picked = said0 ?? item.options[item.def];
+    const family = Object.entries(item.families || {}).find(([, words]) => hasAny(tokens, words))?.[0];
+    const options = family ? item.options.filter(o => o.family === family) : item.options;
+    const fallback = item.options[item.def];
+    const said0 = options.find(o => hasAny(tokens, o.kw));
+    let picked = said0 ?? (family ? options.find(o => o.defaultForFamily) ?? options[0] : fallback);
     line.typeSaid = !!said0;
     if(picked && !fits(picked)) picked = undefined;
     // Μέγεθος που ειπώθηκε: μπαίνει ο τύπος με αυτό το μέγεθος, χωρίς ερώτηση. Αν δεν υπάρχει στον κατάλογο,
     // η γραμμή ρωτάει (τα δύο πιο κοντινά ή «Άλλο μέγεθος») — όχι σιωπηλά άλλο είδος.
-    if(said && item.options.some(o => optSizes(o).length)){
-      const hits = item.options.filter(o => optSizes(o).some(s => sameSize(s, said)));
+    if(said?.millimetres != null && options.some(o => optSizes(o).some(s => s.kind === 'diameter'))) said = diameter(said.at, said.millimetres);
+    if(said && options.some(o => optSizes(o).length)){
+      const hits = options.filter(o => optSizes(o).some(s => sameSize(s, said)));
       if(hits.length === 1){ picked = hits[0]; line.typeSaid = true; }
-      else if(hits.length > 1) picked = undefined;
-      else line.sizeCheck = {said: said.label, near: nearest(item, said)};
+      else if(hits.length > 1){
+        picked = hits.includes(picked) ? picked : hits.find(o => o.family && o.family === fallback?.family);
+        line.typeSaid = !!picked;
+      } else {
+        picked = undefined;
+        line.sizeCheck = {said: said.label, near: nearest(item, said, options)};
+      }
     }
     const base = line.base = line.name;
-    line.options = item.options;
+    line.options = options;
     line.pick = o => ({name:`${base} ${dim && sameDim(o) ? o.label.slice(dim.length + 1) : o.label}`, code:o.code, mat:o.mat, lab:o.lab ?? item.lab ?? 0, use:o.use});
     if(picked){ Object.assign(line, line.pick(picked)); }
     else line.flag = true;
@@ -385,21 +419,24 @@ export function parse(text){
     const tokens = norm(seg).split(/[\s\-–—]+/).flatMap(t => /^\d\/\d{1,2}"?$/.test(t) ? [t] : t.split('/'))
       .map(t => t.replace(/[«»'()]/g, '').replace(/"(?!$)/g, '')).filter(Boolean);
     // «Εργασία 1.200 ευρώ»: ποσό για την εργασία της δουλειάς — όχι γραμμή υλικού.
-    if(tokens.some(t => t.startsWith('εργασ')) && !tokens.some((_, k) => findItem(tokens, k))){
+    const candidates = tokens.map((_, k) => findItem(tokens, k));
+    if(tokens.some(t => t.startsWith('εργασ')) && !candidates.some(Boolean)){
       const a = laborAmount(tokens);
       if(a){ labor = a; continue; }
     }
     let pending = null, pendingAt = -1, found = 0, lastNum = -2;
-    const attr = attributes(tokens);
+    // Η σκέτη «μισή» αφορά διάσταση σε εξάρτημα με σπείρωμα, εκτός αν ακολουθεί μονάδα ποσότητας.
+    const attr = attributes(tokens, k => (candidates.slice(0, k).findLast(Boolean) ?? candidates.slice(k + 1).find(Boolean))?.inch);
     const used = new Set(attr.at), seen = new Set(), saidQty = new Map(), inclQty = new Set();
-    const items = tokens.map((_, k) => used.has(k) ? null : findItem(tokens, k));
+    const items = candidates.map((item, k) => used.has(k) ? null : item);
     // Υλικό που το περιέχει ήδη άλλο υλικό της ίδιας φράσης («νιπτήρας με έπιπλο») δεν χρεώνεται χωριστά.
     const included = new Set(items.flatMap((it, k) =>
       it && !tokens.slice(Math.max(0, k - 3), k).some(t => NEG.has(t)) ? it.includes || [] : []));
     // Μέγεθος για το υλικό στη θέση i: όσα ειπώθηκαν μέχρι το επόμενο υλικό, αλλιώς από το προηγούμενο ως εδώ.
-    const sizeFor = (i, list) => {
-      const prev = items.findLastIndex((it, k) => it && k < i), next = items.findIndex((it, k) => it && k > i);
-      return list.find(d => d.at > i && (next < 0 || d.at < next)) ?? list.findLast(d => d.at < i && d.at > prev);
+    const sizesFor = (i, list) => {
+      const prev = items.findLastIndex((it, k) => it && it !== items[i] && k < i), next = items.findIndex((it, k) => it && it !== items[i] && k > i);
+      const after = list.filter(d => d.at > i && (next < 0 || d.at < next));
+      return after.length ? after : list.filter(d => d.at < i && d.at > prev).reverse();
     };
     const cp = corrPhraseAt(tokens), corrWord = (t, k) => CORR.has(t) || (cp >= 0 && k >= cp && k < cp + CORR_PHRASE.length);
     if(tokens.some(corrWord)) correcting = true;
@@ -422,7 +459,7 @@ export function parse(text){
         lastNum = i;
         continue;
       }
-      const item = findItem(tokens, i);
+      const item = items[i];
       if(!item) continue;
       // Άρνηση λίγο πριν το υλικό, χωρίς αριθμό ανάμεσα → το υλικό ΔΕΝ μπαίνει (και βγαίνει αν είχε μπει).
       const negated = pending == null && tokens.slice(Math.max(0, i - 3), i).some(t => NEG.has(t));
@@ -452,7 +489,7 @@ export function parse(text){
       let unitSaid = pending != null && !!unitOf(tokens[lastNum + 1] || '');
       // Ποσότητα μετά το υλικό («σωλήνας 12 μέτρα»): ψάχνουμε μέχρι το επόμενο υλικό.
       if(pending == null){
-        for(let j = i + 1; j < tokens.length && !findItem(tokens, j); j++){
+        for(let j = i + 1; j < tokens.length && (!items[j] || items[j] === item); j++){
           if(used.has(j)) continue;
           // Και σύνθετος αριθμός από λέξεις («αρμόστοκος είκοσι εννέα σακιά» = 29· ήταν σιωπηλά 20).
           const a = numAt(tokens, j);
@@ -465,15 +502,17 @@ export function parse(text){
       const qty = pending ?? 1;
       pending = null;
       const line = makeLine(item, qty, tokens, qtyMissing, item.sizeInName
-        ? {dim: sizeFor(i, attr.sizes.filter(d => d.kind === 'dim'))?.label}
-        : {said: bare ?? sizeFor(i, attr.sizes)});
+        ? {dim: sizesFor(i, attr.sizes.filter(d => d.kind === 'dim'))[0]?.label}
+        : item.inch && !item.options
+          ? {dim: sizesFor(i, attr.sizes.filter(d => ['inch', 'diameter'].includes(d.kind))).map(d => d.label).join(' → ')}
+          : {said: bare ?? sizesFor(i, attr.sizes)[0]});
       line.mentions = [mention];
       // «τρία καλώδια»: αριθμός χωρίς μονάδα σε είδος που μετριέται σε μ./τ.μ. — κρατάμε τον αριθμό, ρωτάμε.
       if(!qtyMissing && !unitSaid && NEEDS_UNIT.has(line.unit)) line.qtyWhy = 'unit';
       // «εικοσιπεν μέτρα»: ποσότητα που δεν διαβάστηκε — ποτέ σιωπηλά 1, ούτε σε τεμάχια.
       if(qtyMissing && unread){ Object.assign(line, {qtyMissing: true, qtyWhy: 'unread', qtyWord: unread}); }
       checkQty(line);
-      const same = lines.find(l => l.id === line.id && (l.name === line.name || correcting) && !l.flag && !line.flag &&
+      const same = lines.find(l => l.id === line.id && (l.name === line.name || correcting) && (!l.flag || correcting && l.sizeCheck) && !line.flag &&
         (correcting || (!l.sizeCheck && !line.sizeCheck)));
       if(same && correcting){
         // Διόρθωση: η νέα αναφορά αντικαθιστά την παλιά (ποσότητα και τύπο).

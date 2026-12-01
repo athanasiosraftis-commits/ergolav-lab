@@ -30,7 +30,8 @@ export function buildInventory({catalog = catalogProducts(), userProducts = []} 
     const key = p.kind === 'product' ? spec.key : `${p.kind};${p.ref}`;
     const had = byKey.get(key);
     if(had){ had.alsoRefs = [...(had.alsoRefs || []), p.ref]; continue; }
-    put({key, name: p.name, unit: spec.unit, kind: p.kind, spec, catalogRef: p.ref, source: 'catalog', users: [], anchorCents: p.catalogCents > 0 ? p.catalogCents : null});
+    put({key, name: p.name, unit: spec.unit, kind: p.kind, spec, catalogRef: p.ref, source: 'catalog', users: [],
+      ...(p.reason ? {reason: p.reason} : {}), anchorCents: p.catalogCents > 0 ? p.catalogCents : null});
   }
   for(const u of userProducts){
     if(u.deleted) continue;
@@ -217,7 +218,7 @@ export async function runOnce({store, suppliers, fetcher, now = () => new Date()
       const u = {id: e.id, match_key: e.key, source: e.source, name: e.name, unit: e.unit, kind: e.kind, spec: e.spec, catalog_ref: e.catalogRef,
         last_checked_at: iso(), last_checked_run: runId};
       if(e.kind !== 'product'){
-        Object.assign(u, {last_check_status: 'not-applicable', last_check_note: {service: 'υπηρεσία/εργασία: δεν πωλείται από προμηθευτή υλικών',
+        Object.assign(u, {last_check_status: 'not-applicable', last_check_note: e.reason ?? {service: 'υπηρεσία/εργασία: δεν πωλείται από προμηθευτή υλικών',
           'per-area': 'τιμή ανά τ.μ. εφαρμογής: η απόδοση ανά προϊόν διαφέρει, δεν μετατρέπεται με βεβαιότητα',
           'too-generic': 'πολύ γενικό όνομα για ασφαλή αντιστοίχιση (π.χ. μία λέξη χωρίς μέγεθος ή κωδικό)'}[e.kind]});
         counts.notApplicable++;

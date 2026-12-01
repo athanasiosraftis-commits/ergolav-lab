@@ -67,14 +67,14 @@ export function counts(rows){
 export function markdown(rows, {title = 'Κάλυψη τιμών', v2 = false} = {}){
   const c = counts(rows), L = [`# ${title}${v2 ? ' (νέες λίστες, MATERIALS_V2)' : ''}`, ''];
   L.push(`Είδη καταλόγου ${c.total} · λιανικής ${c.product} · **επαληθευμένη τιμή αναφοράς ${c.verified} (${Math.round(100 * c.verified / c.product)}%)** · ` +
-    `1 προμηθευτής ${c.single} · μόνο μη επαληθευμένα ${c.unverified} · τίποτα ${c.none} · εκτός (υπηρεσία/ανά τ.μ.) ${c.notApplicable}.`, '');
+    `1 προμηθευτής ${c.single} · μόνο μη επαληθευμένα ${c.unverified} · τίποτα ${c.none} · εκτός αυτόματης αντιστοίχισης ${c.notApplicable}.`, '');
   L.push('| Είδος | Κατάσταση | Αναφορά | Ταίριαξαν (επαλ./σύνολο) | Κοντινότερο προϊόν → γιατί όχι |', '|---|---|---|---|---|');
   const label = {verified: '✅ επαληθευμένη', single: '◐ 1 προμηθευτής', unverified: '○ μη επαληθευμένα', none: '✗ τίποτα', 'not-applicable': '— εκτός'};
   for(const r of rows){
     const v = r.offers.filter(o => o.verification === 'verified');
     const why = r.offers.filter(o => o.verification !== 'verified').reduce((a, o) => (a[o.verification_reason || o.verification] = (a[o.verification_reason || o.verification] || 0) + 1, a), {});
     const near = r.nearest.map(n => `${n.supplier}: «${n.name.slice(0, 60)}» ${eur(n.cents)} → ${n.reason}`).join('<br>');
-    L.push(`| ${r.entry.name.replace(/\|/g, '/')} | ${label[r.status]} | ${eur(r.ref?.cents)} | ${v.length}/${r.offers.length}${Object.keys(why).length ? ' (' + Object.entries(why).map(([k, n]) => `${k} ${n}`).join(', ') + ')' : ''} | ${near.replace(/\|/g, '/')} |`);
+    L.push(`| ${r.entry.name.replace(/\|/g, '/')} | ${r.entry.reason ?? label[r.status]} | ${eur(r.ref?.cents)} | ${v.length}/${r.offers.length}${Object.keys(why).length ? ' (' + Object.entries(why).map(([k, n]) => `${k} ${n}`).join(', ') + ')' : ''} | ${near.replace(/\|/g, '/')} |`);
   }
   return L.join('\n') + '\n';
 }

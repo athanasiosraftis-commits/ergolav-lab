@@ -152,9 +152,9 @@
     },
     {
       "id": "heater", "name": "Θερμοσίφωνας", "acc": "τον θερμοσίφωνα", "order": 6,
-      "catalog": ["heater"],
+      "catalog": ["heater", "heater-element"], "inside": ["gasket", "heater-thermostat", "relief-valve"],
       "questions": [
-        {"id": "job", "ask": "Τι δουλειά είναι στον θερμοσίφωνα;", "answers": [
+        {"id": "job", "ask": "Τι δουλειά είναι στον θερμοσίφωνα;", "line": {"heater-element": "element"}, "answers": [
           {"id": "replace", "label": "Αλλαγή παλιού", "words": ["αλλαγ", "αλλαξ", "αντικατασ", "παλιο"]},
           {"id": "new", "label": "Καινούργιος σε νέα θέση", "words": ["νεα θεσ", "καινουργια θεσ"]},
           {"id": "element", "label": "Μόνο αλλαγή αντίστασης", "words": ["αντιστασ"]}]},
@@ -173,16 +173,17 @@
         {"when": {"mount": ["horizontal"], "wall": ["drywall"]}, "why": "Ο οριζόντιος θερμοσίφωνας κρέμεται από τοίχο ή ταβάνι που αντέχει το βάρος του γεμάτου· σε ελαφρύ τοίχο δεν μπαίνει."}
       ],
       "base": [
-        {"task": "plumb-water-heater", "answers": {"job": "replace", "mount": "vertical", "wall": "masonry", "energy": "electric"}}
-      ],
-      "existing": [
+        {"task": "plumb-water-heater", "answers": {"job": "replace", "mount": "vertical", "wall": "masonry", "energy": "electric"}},
         {"task": "plumb-heater-element", "answers": {"job": "element"}}
       ],
       "safety": ["Ηλεκτρολογικά: δική του γραμμή και ασφάλεια· σύνδεση στο ρεύμα μόνο αφού γεμίσει.", "Βαλβίδα ασφαλείας υποχρεωτική, με απορροή.", "Στατικά: το βάρος του γεμάτου θερμοσίφωνα."]
     },
     {
       "id": "pipe-water", "name": "Σωλήνες νερού", "acc": "τις σωλήνες νερού", "order": 7,
-      "catalog": ["pipe:πολυστρωματικός Φ26", "pipe:πολυστρωματικός Φ20", "pipe:πολυστρωματικός Φ16", "pipe:PPR Φ25", "pipe:PPR Φ20"], "inside": ["elbow", "coupling", "tee"],
+      "catalog": ["pipe:πολυστρωματικός Φ26", "pipe:πολυστρωματικός Φ20", "pipe:πολυστρωματικός Φ16", "pipe:PPR Φ25", "pipe:PPR Φ20",
+        "pipe:χαλκού Φ15", "pipe:χαλκού Φ22", "pipe:γαλβανιζέ 1/2\"", "pipe:γαλβανιζέ 3/4\""],
+      "inside": ["elbow", "coupling", "tee", "sleeve", "reducer", "nipple", "end-cap", "gasket", "half-union",
+        "check-valve", "pressure-reducer", "water-meter", "water-filter", "ptfe-tape", "hemp", "thread-sealant", "pipe-clamp", "screw", "wall-plug"],
       "questions": [
         {"id": "scope", "ask": "Τι δουλειά είναι στις σωλήνες;", "answers": [
           {"id": "renovation", "label": "Νέο δίκτυο (ανακαίνιση)", "words": ["ανακαινισ", "νεο δικτυο", "ολο το δικτυο", "ολεσ τισ σωληνεσ"]},
@@ -191,9 +192,12 @@
         {"id": "route", "ask": "Περνάνε μέσα στον τοίχο ή φαίνονται;", "answers": [
           {"id": "inwall", "label": "Μέσα στον τοίχο ή στο πάτωμα", "words": ["χωνευτ", "μεσα στον τοιχο", "αυλακ", "σκαψιμο"]},
           {"id": "exposed", "label": "Εξωτερικά (φαίνονται)", "words": ["εξωτερικ", "ορατ", "επιτοιχ"]}]},
-        {"id": "material", "ask": "Τι σωλήνας;", "line": {"pipe:πολυστρωματικός Φ26": "multilayer", "pipe:πολυστρωματικός Φ20": "multilayer", "pipe:πολυστρωματικός Φ16": "multilayer", "pipe:PPR Φ25": "ppr", "pipe:PPR Φ20": "ppr"}, "answers": [
+        {"id": "material", "ask": "Τι σωλήνας;", "line": {"pipe:πολυστρωματικός Φ26": "multilayer", "pipe:πολυστρωματικός Φ20": "multilayer", "pipe:πολυστρωματικός Φ16": "multilayer", "pipe:PPR Φ25": "ppr", "pipe:PPR Φ20": "ppr",
+          "pipe:χαλκού Φ15": "copper", "pipe:χαλκού Φ22": "copper", "pipe:γαλβανιζέ 1/2\"": "galvanized", "pipe:γαλβανιζέ 3/4\"": "galvanized"}, "answers": [
           {"id": "multilayer", "label": "Πολυστρωματικός", "words": ["πολυστρωματ"]},
-          {"id": "ppr", "label": "PPR (κολλητός)", "words": ["ppr", "κολλητ"]}]}
+          {"id": "ppr", "label": "PPR (κολλητός)", "words": ["ppr", "κολλητ"]},
+          {"id": "copper", "label": "Χαλκός", "words": ["χαλκ"]},
+          {"id": "galvanized", "label": "Γαλβανιζέ", "words": ["γαλβανιζ", "σιδηροσωλην"]}]}
       ],
       "base": [
         {"task": "plumb-water-network", "answers": {"scope": "renovation", "route": "inwall", "material": ["multilayer", "ppr"]}}
@@ -305,7 +309,7 @@
     },
     {
       "id": "pipe-drain", "name": "Σωλήνες αποχέτευσης", "acc": "τις σωλήνες αποχέτευσης", "order": 13,
-      "catalog": ["pipe:αποχέτευσης PVC Φ110", "pipe:αποχέτευσης PVC Φ50"],
+      "catalog": ["pipe:αποχέτευσης PVC Φ110", "pipe:αποχέτευσης PVC Φ50", "pipe:αποχέτευσης PVC Φ40"], "inside": ["pvc-glue"],
       "questions": [
         {"id": "scope", "ask": "Τι δουλειά είναι στην αποχέτευση;", "answers": [
           {"id": "renovation", "label": "Νέο δίκτυο (ανακαίνιση)", "words": ["ανακαινισ", "νεο δικτυο", "ολη την αποχετευσ"]},
@@ -326,7 +330,7 @@
     },
     {
       "id": "angle-valve", "name": "Γωνιακός διακόπτης", "acc": "τον γωνιακό διακόπτη", "order": 14,
-      "catalog": ["valve:γωνιακός"], "inside": ["hose"],
+      "catalog": ["valve:γωνιακός", "valve:γωνιακός 1/2\""], "inside": ["hose"],
       "questions": [
         {"id": "job", "ask": "Αλλαγή παλιού ή σε νέα αναμονή;", "answers": [
           {"id": "replace", "label": "Αλλαγή παλιού", "words": ["αλλαγ", "αλλαξ", "αντικατασ", "παλιο"]},
@@ -338,7 +342,7 @@
     },
     {
       "id": "siphon", "name": "Σιφόνι", "acc": "το σιφόνι", "order": 15,
-      "catalog": ["siphon"],
+      "catalog": ["siphon"], "inside": ["waste-valve", "silicone"],
       "questions": [
         {"id": "where", "ask": "Σε τι είναι το σιφόνι;", "answers": [
           {"id": "basin", "label": "Νιπτήρα", "words": ["νιπτηρ"]},
@@ -570,7 +574,7 @@
     },
     {
       "id": "main-valve", "name": "Κεντρικός διακόπτης νερού", "acc": "τον κεντρικό διακόπτη", "order": 27,
-      "catalog": ["valve:σφαιρικός κεντρικός 3/4\"", "ballvalve"],
+      "catalog": ["valve:σφαιρικός κεντρικός 1/2\"", "valve:σφαιρικός κεντρικός 3/4\"", "valve:σφαιρικός κεντρικός 1\"", "ballvalve"],
       "questions": [
         {"id": "pipe", "ask": "Σε τι σωλήνα μπαίνει;", "answers": [
           {"id": "threaded", "label": "Σιδηροσωλήνα ή χαλκό (με σπείρωμα)", "words": ["σιδερ", "γαλβανιζ", "χαλκ"]},
@@ -668,6 +672,54 @@
       ],
       "base": [
         {"task": "floor-screed", "answers": {"product": "self", "under": "concrete"}}
+      ]
+    },
+    {
+      "id": "booster", "name": "Πιεστικό συγκρότημα", "acc": "το πιεστικό", "order": 33,
+      "catalog": ["booster"],
+      "questions": [
+        {"id": "job", "ask": "Αντικατάσταση ή νέα τοποθέτηση;", "answers": [
+          {"id": "replace", "label": "Αντικατάσταση", "words": ["αλλαγ", "αλλαξ", "αντικατασ", "παλιο"]},
+          {"id": "new", "label": "Νέα τοποθέτηση", "words": ["νεα θεσ", "νεα τοποθετ", "καινουργι"]}]}
+      ],
+      "base": [
+        {"task": "plumb-water-pump", "answers": {"job": "replace"}}
+      ]
+    },
+    {
+      "id": "circulator", "name": "Κυκλοφορητής θέρμανσης", "acc": "τον κυκλοφορητή", "order": 34,
+      "catalog": ["circulator"],
+      "questions": [
+        {"id": "job", "ask": "Αντικατάσταση ή νέα τοποθέτηση;", "answers": [
+          {"id": "replace", "label": "Αντικατάσταση", "words": ["αλλαγ", "αλλαξ", "αντικατασ", "παλιο"]},
+          {"id": "new", "label": "Νέα τοποθέτηση", "words": ["νεα θεσ", "νεα τοποθετ", "καινουργι"]}]}
+      ],
+      "base": [
+        {"task": "heat-circulator", "answers": {"job": "replace"}}
+      ]
+    },
+    {
+      "id": "radiator", "name": "Θερμαντικό σώμα", "acc": "το σώμα καλοριφέρ", "order": 35,
+      "catalog": ["radiator"],
+      "questions": [
+        {"id": "job", "ask": "Αντικατάσταση ή νέα τοποθέτηση;", "answers": [
+          {"id": "replace", "label": "Αντικατάσταση", "words": ["αλλαγ", "αλλαξ", "αντικατασ", "παλιο"]},
+          {"id": "new", "label": "Νέα τοποθέτηση", "words": ["νεα θεσ", "νεα τοποθετ", "καινουργι"]}]}
+      ],
+      "base": [
+        {"task": "heat-radiator", "answers": {"job": "replace"}}
+      ]
+    },
+    {
+      "id": "room-thermostat", "name": "Θερμοστάτης θέρμανσης", "acc": "τον θερμοστάτη", "order": 36,
+      "catalog": ["room-thermostat"],
+      "questions": [
+        {"id": "job", "ask": "Αντικατάσταση ή νέα τοποθέτηση;", "answers": [
+          {"id": "replace", "label": "Αντικατάσταση", "words": ["αλλαγ", "αλλαξ", "αντικατασ", "παλιο"]},
+          {"id": "new", "label": "Νέα τοποθέτηση", "words": ["νεα θεσ", "νεα τοποθετ", "καινουργι"]}]}
+      ],
+      "base": [
+        {"task": "heat-thermostat", "answers": {"job": "replace"}}
       ]
     }
   ],
