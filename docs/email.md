@@ -36,27 +36,26 @@
    Cloudflare → `ergolav.app` → **DNS → Records → Add record**. Στο **Name** γράφεις μόνο το πρώτο κομμάτι, γιατί το
    `ergolav.app` το προσθέτει το Cloudflare. TTL: Auto.
 
-   | Τύπος | Name (Cloudflare) | Πλήρες όνομα | Τιμή | Για |
-   |---|---|---|---|---|
-   | MX | `send.mail` | `send.mail.ergolav.app` | `feedback-smtp.eu-west-1.amazonses.com`, Priority **10** | Return-Path (επιστροφές) |
-   | TXT | `send.mail` | `send.mail.ergolav.app` | `v=spf1 include:amazonses.com ~all` | **SPF** |
-   | TXT | `resend._domainkey.mail` | `resend._domainkey.mail.ergolav.app` | `p=MIGfMA0GCSq…` (μεγάλο κλειδί, από το Resend) | **DKIM** |
+   | Τύπος | Name (Cloudflare) | Πλήρες όνομα | Τιμή (2/12) | Proxy | Για |
+   |---|---|---|---|---|---|
+   | TXT | `resend._domainkey.mail` | `resend._domainkey.mail.ergolav.app` | `p=MIGfMA0GCSq…` (μεγάλο κλειδί, από το Resend) | — | **DKIM** |
+   | CNAME | `rsend.mail` | `rsend.mail.ergolav.app` | `rsend-euw1.forge.rmta.net` | **DNS only** | **SPF** (Resend Forge) |
+   | CNAME | `send.mail` | `send.mail.ergolav.app` | `send.forge.rmta.net` | **DNS only** | **SPF** / Return-Path |
+   | TXT | `_dmarc` | `_dmarc.ergolav.app` | `v=DMARC1; p=none;` | — | **DMARC** |
+
+   Οι CNAME **πρέπει** να είναι «DNS only» (γκρι σύννεφο): με το πορτοκαλί η επαλήθευση αποτυγχάνει. Στο Resend: **Manual
+   setup**, όχι «Auto configure» (θα έδινε στο Resend δικαίωμα αλλαγής σε όλο το DNS του `ergolav.app`).
 
 4. Resend → **Verify DNS Records**. Συνήθως παίρνει έως 15′, και σπάνια έως 72 ώρες. Έλεγχος από το Terminal:
    ```sh
-   dig +short MX send.mail.ergolav.app
-   dig +short TXT send.mail.ergolav.app
-   dig +short TXT resend._domainkey.mail.ergolav.app
+   dig @braden.ns.cloudflare.com CNAME send.mail.ergolav.app
+   dig @braden.ns.cloudflare.com CNAME rsend.mail.ergolav.app
+   dig @braden.ns.cloudflare.com TXT resend._domainkey.mail.ergolav.app
    ```
-5. **Αφού γίνει Verified**, στο Cloudflare δύο ακόμα εγγραφές:
-
-   | Τύπος | Name (Cloudflare) | Τιμή | Για |
-   |---|---|---|---|
-   | TXT | `_dmarc` | `v=DMARC1; p=none; adkim=r; aspf=r` | **DMARC** για το `ergolav.app` και τα subdomain του |
-   | TXT | `@` | `v=spf1 -all` | Το `ergolav.app` δεν στέλνει email: κανείς δεν μπορεί να στείλει ως `@ergolav.app` |
-
-   Το DMARC ξεκινά με `p=none` (μόνο παρακολούθηση). Μετά από 2 εβδομάδες χωρίς προβλήματα γίνεται `p=quarantine`
-   (με ξεχωριστή απόφαση).
+   **2/12 01:30: Verified** (Ireland, eu-west-1). Μετά, στην καρτέλα **Configuration** του domain: Open tracking και Click
+   tracking **OFF** (η αόρατη εικόνα του open tracking ρίχνει τη φήμη και παρακολουθεί τον χρήστη χωρίς λόγο).
+5. Προαιρετικά, αργότερα: TXT `@` με `v=spf1 -all`, γιατί το ίδιο το `ergolav.app` δεν στέλνει email. Το DMARC ξεκινά με
+   `p=none` (μόνο παρακολούθηση). Μετά από 2 εβδομάδες χωρίς προβλήματα γίνεται `p=quarantine`, με ξεχωριστή απόφαση.
 6. **API Keys → Create API Key**, δύο κλειδιά, ένα για κάθε project, ώστε να ανακαλείται το καθένα χωριστά:
    - Name `supabase-dev-smtp`, και αργότερα `supabase-prod-smtp`
    - Permission **Sending access** (όχι Full access)
