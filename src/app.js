@@ -17,7 +17,7 @@ import { registerCustom, migrateCustom, refFor, refStatus, offersFor, createPric
 import { loadProfile, saveProfile, initials, takeQuoteNo, getLogo } from './profile.js';
 import { fitImage } from './image.js';
 import { listQuotes, getQuote, saveQuote, updateQuote, migrateQuotes, ensureIds, newId, setViewer, claimUnowned } from './history.js';
-import { createQuoteSync, wipeLocalQuotes } from './sync.js';
+import { createQuoteSync, wipeLocalQuotes, syncMode, syncAllowed } from './sync.js';
 import { mountWhen } from './when-ui.js';
 import { mountCalendar } from './calendar-ui.js';
 import { mountAccount } from './account-ui.js';
@@ -26,7 +26,8 @@ import { authGate, storedSession } from './account.js';
 import { registerSW, takeDraft } from './offline.js';
 import { watchNet, online, probe, onNet, NO_NET } from './net.js';
 import * as CONFIG from './config.js';
-const QUOTES_SYNC_ENABLED = CONFIG.QUOTES_SYNC_ENABLED === true;
+// false = κανείς, 'test' = μόνο λογαριασμοί δοκιμής (app_metadata.sync_test), true = όλοι. Βλ. docs/sync.md.
+const SYNC_MODE = syncMode(CONFIG.QUOTES_SYNC_ENABLED);
 import { guardStorage, askPersist } from './storage-guard.js';
 import { mountOfflineUi } from './offline-ui.js';
 import { esc } from './html.js';
@@ -1214,7 +1215,7 @@ syncRulesButton();
 const account = authUi = mountAccount({show, cta, here: returnHere, home: () => toStart(), busy: () => mic.listening,
   needProfile: () => openProfile(null),
   onLogin: () => { viewerChanged(); offlineUi.iosHint(); quoteSync?.run(); },
-  quotes: QUOTES_SYNC_ENABLED ? {pending: () => quoteSync?.pending() ?? 0, flush: () => quoteSync?.run(), wipe: uid => { wipeLocalQuotes(uid); syncHistoryButton(); }} : null,
+  quotes: SYNC_MODE !== 'off' ? {active: () => syncOn(), pending: () => quoteSync?.pending() ?? 0, flush: () => quoteSync?.run(), wipe: uid => { wipeLocalQuotes(uid); syncHistoryButton(); }} : null,
   onLockChange: v => { authLocked = v; renderBrand(); viewerChanged(); },
   onProfileChange: () => {
     PROFILE = loadProfile();
@@ -1236,11 +1237,14 @@ function viewerChanged(){
 if(account.enabled){ setViewer(() => account.userId?.() ?? storedSession()?.user?.id ?? null); viewerChanged(); }
 
 // ─── Συγχρονισμός προσφορών (Φάση 3, μόνο με QUOTES_SYNC_ENABLED· docs/sync.md) ───
+// Στο 'test' ο συγχρονισμός στήνεται, αλλά για όποιον δεν είναι λογαριασμός δοκιμής δεν έχει βάση ούτε χρήστη:
+// καμία κλήση, καμία ένδειξη, αποσύνδεση όπως πριν.
 // Η οθόνη διαβάζει πάντα το localStorage· εδώ μόνο το παρασκήνιο: στο άνοιγμα, όταν γυρίσει το σήμα, όταν ο τεχνίτης
 // ξαναγυρίσει στην εφαρμογή, και λίγο μετά από κάθε αλλαγή. Χωρίς σήμα ή χωρίς σύνδεση: τίποτα.
-quoteSync = QUOTES_SYNC_ENABLED && account.enabled ? createQuoteSync({
-  getDb: () => account.db(),
-  userId: () => account.userId?.() ?? null,
+function syncOn(){ return syncAllowed(SYNC_MODE, authUi?.user?.() ?? null); }
+quoteSync = SYNC_MODE !== 'off' && account.enabled ? createQuoteSync({
+  getDb: () => syncOn() ? account.db() : null,
+  userId: () => syncOn() ? account.userId?.() ?? null : null,
   onState: st => {
     const el = $('syncState');
     el.hidden = st === 'off';

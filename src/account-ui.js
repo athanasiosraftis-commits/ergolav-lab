@@ -45,7 +45,7 @@ const NET_ACCOUNT = ['acctPwOpen', 'acctPwSave', 'acctEmOpen', 'acctEmSend', 'ac
  */
 export function mountAccount({show, cta, here, home = () => {}, busy = () => false, onProfileChange = () => {},
   needProfile = () => {}, onLockChange = () => {}, onLogin = () => {}, quotes = null, account = createAccount()}){
-  if(!account.enabled) return {enabled: false, locked: () => false, canBack: () => true, back: () => false, profileSaved: async () => ({error: ''}), db: async () => null, userId: () => null};
+  if(!account.enabled) return {enabled: false, locked: () => false, canBack: () => true, back: () => false, profileSaved: async () => ({error: ''}), db: async () => null, userId: () => null, user: () => null};
 
   let returnTo = null, mode = 'in', email = '', locked = false, resume = null, lockedUser = null;
   let lastUserId = account.user()?.id || null;
@@ -484,15 +484,16 @@ export function mountAccount({show, cta, here, home = () => {}, busy = () => fal
   async function signOutHere(wipe = false){
     const done = working($('acctSignOut'), 'Αποσύνδεση…');
     const uid = account.user()?.id ?? null;     // πριν την αποσύνδεση: σβήνονται ΜΟΝΟ οι δικές του (κοινή συσκευή)
+    const synced = quotes?.active?.() !== false;  // και αυτό πριν: μετά την αποσύνδεση δεν υπάρχει χρήστης
     await account.signOut();       // μόνο αυτή η συσκευή
     done();
-    if(wipe) quotes?.wipe(uid);
+    if(wipe && synced) quotes?.wipe(uid);
     signedOut(wipe ? 'Αποσυνδέθηκες. Οι προσφορές σβήστηκαν από αυτή τη συσκευή· είναι στον λογαριασμό σου.'
       : 'Αποσυνδέθηκες. Οι προσφορές σου έμειναν σε αυτή τη συσκευή.');
   }
   $('acctSignOut').onclick = async () => {
     if(pending) return;
-    if(!quotes) return signOutHere();
+    if(!quotes || quotes.active?.() === false) return signOutHere();     // χωρίς συγχρονισμό γι' αυτόν: όπως πριν
     if(!$('acctOutBox').hidden) return;
     if(online()){ const done = working($('acctSignOut'), 'Συγχρονισμός…'); try { await quotes.flush(); } catch {} done(); }
     const left = quotes.pending();
@@ -623,6 +624,8 @@ export function mountAccount({show, cta, here, home = () => {}, busy = () => fal
     db: () => account.db(),
     /** Ο συνδεδεμένος χρήστης (και χωρίς σήμα, από τη συνεδρία της συσκευής) ή null. */
     userId: () => account.user()?.id ?? null,
+    /** Ο συνδεδεμένος χρήστης (summarize του account.js) ή null. */
+    user: () => account.user() ?? null,
   };
 }
 

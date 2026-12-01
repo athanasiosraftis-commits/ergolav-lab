@@ -9,7 +9,7 @@ const html = fs.readFileSync(new URL('../legal/privacy.html', import.meta.url), 
 const text = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
 test('οι προσφορές ανεβαίνουν (QUOTES_SYNC_ENABLED): το Απόρρητο το λέει, με πελάτες, 30 ημέρες και διαγραφή', () => {
-  if(CONFIG.QUOTES_SYNC_ENABLED !== true) return;
+  if(CONFIG.QUOTES_SYNC_ENABLED === false) return;      // και στο 'test': ανεβαίνουν προσφορές (λογαριασμών δοκιμής)
   assert.doesNotMatch(text, /προσφορές[^.]*μένουν μόνο στη συσκευή/i, 'γράφει ακόμα ότι οι προσφορές μένουν μόνο στη συσκευή');
   for(const must of [/Τι κρατάμε στον λογαριασμό σου.*προσφορές/s, /πελάτη/, /30 ημέρες/, /Διαγραφή λογαριασμού[^.]*\.[^.]*οι προσφορές/,
     /ο καθένας βλέπει μόνο τις δικές του προσφορές/])

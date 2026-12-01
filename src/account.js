@@ -119,7 +119,10 @@ export function summarize(u){
   const name = (full.split(/\s+/)[0] || String(u.email || '').split('@')[0] || 'Λογαριασμός').slice(0, 16);
   const providers = [...new Set([...(u.identities || []).map(i => i.provider), ...(u.app_metadata?.providers || [])].filter(Boolean))];
   return {id: u.id, email: u.email || '', name, provider: u.app_metadata?.provider || 'email',
-    providers: providers.length ? providers : [u.app_metadata?.provider || 'email'], confirmed: !!(u.email_confirmed_at || u.confirmed_at)};
+    providers: providers.length ? providers : [u.app_metadata?.provider || 'email'], confirmed: !!(u.email_confirmed_at || u.confirmed_at),
+    // Λογαριασμός δοκιμής του συγχρονισμού (QUOTES_SYNC_ENABLED = 'test'). ΜΟΝΟ από το app_metadata, που το αλλάζει μόνο
+    // ο διαχειριστής (SQL / service_role)· το user_metadata το αλλάζει ο ίδιος ο χρήστης, άρα δεν μετρά ποτέ.
+    syncTest: u.app_metadata?.sync_test === true};
 }
 
 const refOf = cfg => { try { return new URL(cfg.SUPABASE_URL).hostname.split('.')[0]; } catch { return ''; } };

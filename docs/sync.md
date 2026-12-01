@@ -110,6 +110,9 @@
    προσφορές και οι πελάτες τους ανεβαίνουν πλέον στον λογαριασμό· σήμερα γράφει «μόνο στη συσκευή σου»), και
    `npm run sw:manifest`. Μετά το deploy, έλεγχος σε δύο κινητά (παρακάτω).
 
+**Μόνο λογαριασμοί δοκιμής:** `QUOTES_SYNC_ENABLED = 'test'` (από 2/12). Συγχρονίζουν μόνο όσοι έχουν
+`app_metadata.sync_test = true` (SQL στο `docs/sync-phone-test.md`)· για τους υπόλοιπους η εφαρμογή είναι όπως με `false`.
+
 **Απενεργοποίηση:** `QUOTES_SYNC_ENABLED = false` (+ `npm run sw:manifest`). Οι προσφορές μένουν σε κάθε κινητό,
 όπως πριν, και στον λογαριασμό τίποτα δεν σβήνεται. Πλήρης αφαίρεση (σβήνει τις προσφορές από τον λογαριασμό!):
 `drop table public.quotes; drop function public.quotes_guard(); drop function public.purge_deleted_quotes();` και

@@ -13,6 +13,15 @@
 import { listQuotes, listDeleted, clearDeleted, applyRemote, UUID, STORE, DELETED, OWNERS, owners, removeOwned } from './history.js';
 import { lastQuoteNo, COUNTER } from './profile.js';
 
+/** QUOTES_SYNC_ENABLED → 'off' (false/άγνωστο), 'test' (μόνο λογαριασμοί δοκιμής), 'all' (true: όλοι). */
+export function syncMode(v){ return v === true ? 'all' : v === 'test' ? 'test' : 'off'; }
+/** Συγχρονίζει αυτός ο χρήστης (summarize του account.js); Στο 'test' μόνο όσοι έχουν syncTest (app_metadata.sync_test).
+ *  Δεν είναι έλεγχος ασφαλείας (το RLS κρατά τον καθένα στα δικά του): είναι το «ποιος βλέπει πρώτος τον συγχρονισμό». */
+export function syncAllowed(mode, user){
+  if(!user?.id) return false;
+  return mode === 'all' || (mode === 'test' && user.syncTest === true);
+}
+
 export const STATE = 'ergolav.sync.quotes';     // {[userId]: {cursor, pushed: {id: updated}}}
 export const PAGE = 500;
 export const CHUNK = 200;

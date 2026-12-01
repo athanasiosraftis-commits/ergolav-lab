@@ -81,7 +81,7 @@ async function device(name){
     const src = (await res.text()).replace(/export const AUTH_ENABLED = (true|false)/, 'export const AUTH_ENABLED = true')
       .replace(/export const SUPABASE_ANON_KEY = '[^']*'/, "export const SUPABASE_ANON_KEY = 'test-anon-key'")
       .replace(/export const TURNSTILE_SITE_KEY = '[^']*'/, "export const TURNSTILE_SITE_KEY = ''")
-      .replace(/export const QUOTES_SYNC_ENABLED = (true|false)/, 'export const QUOTES_SYNC_ENABLED = true');
+      .replace(/export const QUOTES_SYNC_ENABLED = (true|false|'test')/, 'export const QUOTES_SYNC_ENABLED = true');
     return r.fulfill({response: res, body: src});
   });
   await p.route(/^https:\/\/[^/]*\.supabase\.co\//, r => { if(!r.request().url().startsWith(SB)) { leaked.push(r.request().url()); return r.abort(); } return r.fallback(); });
