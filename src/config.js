@@ -43,3 +43,6 @@ export const MATERIALS_V2_ENABLED = false;
 // «tech_price_pepper» στο Vault, (3) τρέξει το supabase/seed/tech-price-keys.sql, (4) εγκριθούν από τον δικηγόρο και
 // μπουν το απόρρητο και οι όροι (προσχέδιο: docs/privacy-tech-prices-draft.md), (5) αναπτυχθεί η νέα delete-account.
 export const TECH_PRICES_ENABLED = false;
+// Αναφορά σφαλμάτων στο Sentry (src/monitor.js, docs/monitoring.md). Κενό = τίποτα δεν στέλνεται. Το DSN είναι δημόσιο.
+// Όταν μπει: και το host του (π.χ. https://o123.ingest.de.sentry.io) στο connect-src του index.html και του _headers.
+export const SENTRY_DSN = '';

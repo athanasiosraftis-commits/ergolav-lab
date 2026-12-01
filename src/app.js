@@ -30,10 +30,13 @@ const QUOTES_SYNC_ENABLED = CONFIG.QUOTES_SYNC_ENABLED === true;
 import { guardStorage, askPersist } from './storage-guard.js';
 import { mountOfflineUi } from './offline-ui.js';
 import { esc } from './html.js';
+import { installMonitor } from './monitor.js';
 
 // ─── Χωρίς σήμα (docs/offline.md): σήμα, γεμάτη μνήμη και ενδείξεις επάνω — πριν από οτιδήποτε άλλο ───
 watchNet();
 const offlineUi = mountOfflineUi();
+// Σφάλματα της εφαρμογής στο Sentry, μόνο με SENTRY_DSN και χωρίς στοιχεία προσώπων (src/monitor.js).
+installMonitor({dsn: CONFIG.SENTRY_DSN, release: document.getElementById('build')?.textContent || 'dev'});
 guardStorage({onFull: () => offlineUi.full()});
 
 // Πιλοτικό: δεν στέλνουμε φωτογραφίες σε τρίτους. Με true ξανανοίγει η ροή φωτογραφίας (κουμπί, κάλυψη, key).
