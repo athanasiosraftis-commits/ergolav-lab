@@ -26,6 +26,11 @@ select migration, coalesce(applied, false) as applied from (values
     to_regclass('public.product_catalog_prices') is not null),
   ('20261127000000_product_catalog_prices_report_read',
     case when to_regclass('public.product_catalog_prices') is null then false
-         else has_table_privilege('service_role', 'public.product_catalog_prices', 'SELECT') end)
+         else has_table_privilege('service_role', 'public.product_catalog_prices', 'SELECT') end),
+  ('20261201000000_definer_grants',
+    case when to_regprocedure('public.handle_new_user()') is null or to_regclass('public.price_runs') is null then false
+         else not has_function_privilege('anon', 'public.handle_new_user()', 'EXECUTE')
+          and not has_function_privilege('authenticated', 'public.handle_new_user()', 'EXECUTE')
+          and obj_description('public.price_runs'::regclass, 'pg_class') = 'RLS χωρίς policies σκόπιμα: μόνο service_role' end)
 ) as m(migration, applied)
 order by migration;
