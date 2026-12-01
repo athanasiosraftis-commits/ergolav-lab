@@ -14,7 +14,8 @@ const connect = csp => csp.match(/connect-src ([^;]+)/)[1].trim().split(/\s+/);
 
 const AI = /anthropic|openai|generativelanguage|aiplatform|gemini|mistral|cohere|groq|together|deepseek|perplexity|huggingface|replicate|x\.ai\b/i;
 const ALLOWED = new Set(["'self'", CONFIG.SUPABASE_URL, 'https://challenges.cloudflare.com',
-  ...(CONFIG.REWRITE_URL ? [new URL(CONFIG.REWRITE_URL).origin] : [])]);
+  ...(CONFIG.REWRITE_URL ? [new URL(CONFIG.REWRITE_URL).origin] : []),
+  ...(CONFIG.SENTRY_DSN ? [`https://${new URL(CONFIG.SENTRY_DSN).hostname}`] : [])]);
 
 for(const [name, csp] of [['index.html', metaCsp], ['_headers', headersCsp]]){
   test(`${name}: κανένας AI host στο connect-src`, () => {
