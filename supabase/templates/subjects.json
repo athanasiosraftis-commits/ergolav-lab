@@ -1,0 +1,7 @@
+{
+  "confirmation.html": "Κωδικός επιβεβαίωσης για το ergolav",
+  "recovery.html": "Κωδικός για νέο κωδικό πρόσβασης στο ergolav",
+  "email_change.html": "Επιβεβαίωση του νέου email σου στο ergolav",
+  "password_changed_notification.html": "Ο κωδικός πρόσβασης στο ergolav άλλαξε",
+  "email_changed_notification.html": "Το email του λογαριασμού σου στο ergolav άλλαξε"
+}

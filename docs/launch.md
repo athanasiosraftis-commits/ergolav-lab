@@ -39,7 +39,7 @@
 | 5 | XSS | ✓ | #44 |
 | 6 | CSP | ✓ | #46 |
 | 7 | Migration προσφορών | ✓ | QUOTES RLS OK σε dev/prod, pg_cron ✓, `delete-account` ✓ (διαγραφή λογαριασμού δοκιμής 29/11). Security Advisor 1/12: 0 errors, 3 warnings (βλ. «Νούμερα») |
-| 8 | Email σύνδεσης | σε εξέλιξη | Gmail SMTP (30/ώρα). Απόφαση 2/12: **Resend τώρα**, με έλεγχο εισερχομένων σε Gmail και Outlook |
+| 8 | Email σύνδεσης | σε εξέλιξη | Gmail SMTP (30/ώρα) → **Resend** (`mail.ergolav.app`), βήματα, έλεγχος και επιστροφή στο `docs/email.md`, templates στο `supabase/templates/`. Γίνεται ✓ **μόνο** με τον πίνακα ελέγχου του prod (Gmail, Outlook: εισερχόμενα, SPF/DKIM/DMARC pass, χρόνος) συμπληρωμένο |
 | 9 | Dev και prod | ✓ | `docs/migrations.md`: dev 10/10, prod 9/10 (tech_prices σκόπιμα όχι) |
 | 10 | Κλειδιά | ? | Νέα κλειδιά ✓, Bitwarden ✓, εφαρμογή `sb_publishable` ✓ (#54), function ✓. Workflow τιμών με το νέο κλειδί ✓ (run 30/11: «Supabase: κλειδί sb_secret (στο παλιό όνομα secret)»). Απόφαση 2/12: αν γράφει `sb_secret`, απενεργοποίηση των παλιών κλειδιών dev → prod, με έλεγχο σύνδεσης, διαγραφής λογαριασμού δοκιμής και run τιμών |
 | 11 | Κοινή συσκευή + συγχρονισμός | ✓ / — | Κοινή συσκευή ✓. Απόρρητο εγκρίθηκε 29/11. Συγχρονισμός κλειστός στο launch· απόφαση 2/12: πρώτα **μόνο για λογαριασμούς δοκιμής** (`QUOTES_SYNC_ENABLED = 'test'`) |
@@ -60,7 +60,7 @@
 | Επαναφορά από backup < 30′ | δεν μετρήθηκε | ✗ |
 | Επιστροφή έκδοσης < 10′ | άσκηση 29/11: < 2′ (επαναφορά 25″) | ✓ |
 | p95 συγχρονισμού < 1″ με 200 χρήστες | δεν μετρήθηκε (ο συγχρονισμός είναι κλειστός) | — |
-| 100% email εγγραφής στα εισερχόμενα | δεν μετρήθηκε | ? |
+| 100% email εγγραφής στα εισερχόμενα | δεν μετρήθηκε (έλεγχος Gmail/Outlook στο `docs/email.md`) | ? |
 | 100% uptime τη μέρα του launch | χωρίς uptime έλεγχο | ✗ |
 | 0 κλειδιά σε κώδικα, chat, email | `test/secret-keys.test.js` για τον κώδικα | ✓ (κώδικας) |
 
@@ -94,3 +94,13 @@
 διαρροών, και κάποιος τον μαντεύει. Μετριάζεται από: τους κανόνες κωδικού της εφαρμογής, το Turnstile στις φόρμες
 σύνδεσης, το όριο συνδέσεων ανά IP της Supabase, και τις συνδέσεις χωρίς κωδικό (Google, κωδικός μιας χρήσης στο email). Αναθεώρηση
 15/12/2026 ή όταν μπει το Pro, ό,τι έρθει πρώτο.
+
+## Email: Gmail SMTP → Resend (2/12)
+
+- **Τι αλλάζει:** τα email του Auth φεύγουν από το Resend (`ergolav <no-reply@mail.ergolav.app>`, EU) αντί για το Gmail SMTP.
+  Νέα ελληνικά templates (κωδικός 6 ψηφίων, χωρίς link) στο `supabase/templates/`. Στη Supabase αλλάζουν μόνο τα SMTP
+  Settings, το «Rate limit for sending emails» και τα templates, πρώτα στο dev και μετά στο prod.
+- **Πότε:** dev και prod 2/12/2026, μόλις επαληθευτεί το domain στο Resend. Ημερομηνία και ώρα της αλλαγής στο prod: _—_
+- **Ανοιχτό:** Resend Free (100 email τη μέρα, λιγότερα από το Gmail) ή Pro (20 $/μήνα). Απόφαση Άγγελου πριν το prod.
+- **Επιστροφή στο Gmail (≈ 3′):** SMTP Settings → `smtp.gmail.com:465`, `myergolav@gmail.com`, κωδικός εφαρμογής από το
+  Bitwarden, και rate limit 30 (`docs/email.md`, «Επιστροφή στο Gmail»). Ο κωδικός εφαρμογής του Gmail μένει ενεργός 2 εβδομάδες.
