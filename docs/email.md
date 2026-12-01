@@ -104,8 +104,11 @@ ergolav-dev → **Authentication → Users → Add user → Create new user** μ
 
 | Πάροχος (dev) | Εισερχόμενα | SPF | DKIM | DMARC | Χρόνος (″) | Ημερομηνία |
 |---|---|---|---|---|---|---|
-| dev Gmail | | | | | | |
+| dev Gmail | ✓ Κύρια | PASS | PASS (`mail.ergolav.app`) | PASS (p=none) | 8 (Gmail: «0 δευτ. από την παραλαβή») | 2/12 01:47 |
 | dev Outlook | | | | | | |
+
+Dev Gmail 2/12: TLS 1.3 μέχρι το Gmail. Το Resend προσθέτει μόνο του και απλό κείμενο (`multipart/alternative`), κάτι που
+βοηθά στα φίλτρα spam. Return-Path `…@rsend.mail.ergolav.app`.
 
 ### Prod (μέσα από την εφαρμογή, σε ιδιωτικό παράθυρο)
 
