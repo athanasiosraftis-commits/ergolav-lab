@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { percentile, summarize, assertDev, fakeQuote, DEV_REF, PROD_REF } from '../tools/load/sync-load.mjs';
+import { percentile, summarize, assertDev, fakeQuote, cleanKey, DEV_REF, PROD_REF } from '../tools/load/sync-load.mjs';
 import { clean } from '../src/history.js';
 
 test('δοκιμή φόρτου: μόνο στο dev, άρνηση για το prod και για άγνωστο project', () => {
@@ -40,4 +40,10 @@ test('επαναφορά: το script αρνείται την παραγωγή �
     assert.doesNotMatch(s, /postgres(ql)?:\/\/[^\s"'$]+:[^\s"'$@]+@/, 'κωδικός βάσης μέσα στο script');
   }
   assert.match(backup, /openssl enc -aes-256-cbc -pbkdf2/, 'το αντίγραφο κρυπτογραφείται');
+});
+
+test('δοκιμή φόρτου: το κλειδί καθαρίζεται από ό,τι προσθέτει η επικόλληση', () => {
+  assert.equal(cleanKey('\x1b[200~sb_secret_abc-DEF_123\x1b[201~'), 'sb_secret_abc-DEF_123');
+  assert.equal(cleanKey('  sb_secret_abc\r\n'), 'sb_secret_abc');
+  assert.equal(cleanKey('sb_secret_abc\u200b'), 'sb_secret_abc');
 });

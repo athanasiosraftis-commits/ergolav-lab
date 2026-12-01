@@ -50,6 +50,11 @@ export function fakeQuote(no, at){
     scheduled_date: '2026-12-10', scheduled_time: null, duration_days: 1, status: 'sent'};
 }
 
+/** Το κλειδί όπως επικολλήθηκε, χωρίς κρυφούς χαρακτήρες (bracketed paste «ESC[200~», κενά, αλλαγές γραμμής). */
+export function cleanKey(k){
+  return String(k ?? '').replace(/\x1b\[[0-9;]*[~A-Za-z]/g, '').replace(/[^A-Za-z0-9_.-]/g, '');
+}
+
 async function hidden(question){
   if(process.env.LOAD_SECRET_KEY) return process.env.LOAD_SECRET_KEY.trim();
   const stdin = process.stdin;
@@ -74,7 +79,7 @@ async function main(){
   const N = opt('--users', 200), ROUNDS = opt('--rounds', 3), PER = opt('--quotes', 20);
   const url = process.env.LOAD_URL || DEV_URL;
   assertDev(url);
-  const secret = await hidden(`Μυστικό κλειδί του ergolav-dev (sb_secret_…, δεν εμφανίζεται): `);
+  const secret = cleanKey(await hidden(`Μυστικό κλειδί του ergolav-dev (sb_secret_…, δεν εμφανίζεται): `));
   if(!/^sb_secret_/.test(secret) && !secret.startsWith('eyJ')) throw new Error('Περιμένω sb_secret_… του dev');
   const pub = process.env.LOAD_PUBLISHABLE_KEY || DEV_PUBLISHABLE;
   const run = crypto.randomBytes(3).toString('hex'), samples = [];
@@ -86,6 +91,10 @@ async function main(){
     catch(e){ samples.push({op, ms: performance.now() - t, ok: false, status: `δίκτυο: ${e.cause?.code || e.name}`}); return null; }
   };
   const admin = {apikey: secret, 'Content-Type': 'application/json', ...(secret.startsWith('eyJ') && {Authorization: `Bearer ${secret}`})};
+  // Έλεγχος του κλειδιού με ΕΝΑ αίτημα πριν από οτιδήποτε άλλο: λάθος κλειδί (π.χ. του prod) → σταματά αμέσως.
+  const probe = await fetch(`${url}/auth/v1/admin/users?per_page=1`, {headers: admin}).catch(e => ({ok: false, status: e.cause?.code || 'δίκτυο'}));
+  if(!probe.ok) throw new Error(`Το κλειδί δεν δουλεύει στο ergolav-dev (${probe.status}). Είναι το supabase-dev/… και όχι του prod; ` +
+    `(μήκος ${secret.length}, αρχή «${secret.slice(0, 10)}»)`);
   const pool = async (items, size, f) => { const out = []; let i = 0; await Promise.all(Array.from({length: size}, async () => { while(i < items.length){ const k = i++; out[k] = await f(items[k], k); } })); return out; };
   const users = [];
   console.log(`Δοκιμή φόρτου ${run} στο ${url}: ${N} χρήστες × ${ROUNDS} γύροι × ${PER} προσφορές`);
