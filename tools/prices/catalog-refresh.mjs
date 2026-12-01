@@ -4,10 +4,11 @@ import {clean, codesIn, modelCode} from '../../src/price-match.js';
 import {SITES} from '../catalog/sites.mjs';
 import {readSupplier} from './read-supplier.mjs';
 import {wooItems} from './adapters/woo.mjs';
+import {dapedaItems} from './adapters/dapeda.mjs';
 import {magentoItems, vrontinosItems} from './adapters/html.mjs';
 import {praktikerItems} from './adapters/praktiker.mjs';
 import {journalItems, prestaItems, wooHtmlItems} from './adapters/shops.mjs';
-import {SPECIALISTS_PENDING_TERMS, SPECIALISTS_REJECTED} from './suppliers.mjs';
+import {SPECIALISTS, SPECIALISTS_PENDING_TERMS, SPECIALISTS_REJECTED} from './suppliers.mjs';
 
 // Τα προϊόντα μένουν στον κατάλογο. Για αυτές τις πηγές αναζητούμε τιμή σε ενεργούς προμηθευτές.
 const alternateOnly = new Set(['homeville', 'youbath', 'mafou', 'epipla1']);
@@ -21,7 +22,20 @@ const confirmedListings = [{
 const aliases = {kaxiris: 'kaxirismonotika', mylonas: 'mylonasergaleia', papasideris: 'e-papasideris', billis: 'marmara-billis'};
 const host = value => new URL(value).hostname.replace(/^www\./, '');
 const sourceById = new Map(SITES.map(site => [site.id, site]));
-const inactive = new Map([...SPECIALISTS_PENDING_TERMS, ...SPECIALISTS_REJECTED].map(s => [host(s.base_url), s.reason || 'εκκρεμεί έλεγχος όρων']));
+// Εκτός: όσοι εκκρεμούν ή απορρίφθηκαν, και όσοι έχουν άδεια αλλά δεν έχουν εγκριθεί ακόμη για τον μεγάλο κατάλογο.
+const awaiting = SPECIALISTS.filter(s => s.catalogActive === false).map(s => ({...s, reason: 'γραπτή άδεια· αναμένει έγκριση ενεργοποίησης'}));
+export const inactiveCatalogHosts = new Map([...SPECIALISTS_PENDING_TERMS, ...SPECIALISTS_REJECTED, ...awaiting]
+  .map(s => [host(s.base_url), s.reason || 'εκκρεμεί έλεγχος όρων']));
+const inactive = inactiveCatalogHosts;
+const flooringSites = new Set(['dapeda', 'jerotech']);
+const flooringHosts = new Set(['dapeda.net', 'jerotech.eu']);
+
+function billingUnit(unit){
+  const value = clean(unit).replace(/[.\s]/g, '');
+  if(/^(?:m[²2]|τμ)$/.test(value)) return 'm²';
+  if(/^(?:pack|box|κιβωτιο|συσκευασια|πακετο)$/.test(value)) return 'pack';
+  return value;
+}
 
 // Ξεχωριστή ανάγνωση μόνο όπου το εβδομαδιαίο feed καλύπτει μικρό μέρος των παλιών κατηγοριών
 // ή για πηγές που υπήρχαν στην εγκεκριμένη συλλογή και έχουν διαθέσιμο adapter.
@@ -42,7 +56,8 @@ function supplemental(id, source, alreadyFetched){
   }
   if(id === 'kaxiris') return {items: opts => prestaItems({...opts, base, categories})};
   if(alreadyFetched) return {};
-  if(source.method?.startsWith('WooCommerce Store API') && id !== 'dapeda')
+  if(id === 'dapeda') return {items: dapedaItems};
+  if(source.method?.startsWith('WooCommerce Store API'))
     return {items: opts => wooItems({...opts, base: new URL(base).origin})};
   if(source.method?.includes('(woocommerce)')) return {items: opts => wooHtmlItems({...opts, base, categories})};
   if(source.method?.includes('(opencart)')) return {items: opts => journalItems({...opts, base, categories})};
@@ -144,7 +159,8 @@ function alternateOffers(searchCatalog, sources, offersBySupplier, directFresh, 
       if(knownUrls.has(url)) continue;
       const price = priceByUrl.get(url);
       if(price?.cents == null || price.conflict){ reject(product.id, site, price?.url ?? null, price?.reason || 'no-verifiable-price'); continue; }
-      if(modelTitle(price.item.name) !== key || !verifiedIdentity(product, price.item)){
+      if(modelTitle(price.item.name) !== key || !verifiedIdentity(product, price.item)
+        || flooringSites.has(site) && !billingUnit(product.unit)){
         reject(product.id, site, price.url, 'identity-or-unit');
         continue;
       }
@@ -161,6 +177,7 @@ function alternateOffers(searchCatalog, sources, offersBySupplier, directFresh, 
 }
 
 export async function refreshCatalog({catalog, searchCatalog, results, fetcher, store, at, startedAt = at, finishedAt = () => at, only, onCoverage, log = () => {}}){
+  const catalogUnits = new Map((searchCatalog?.products ?? []).filter(row => row[3]).map(row => [row[0], billingUnit(row[3])]));
   const offersBySupplier = new Map();
   for(const [productId, offers] of catalog.products){
     for(const [site, url] of offers){
@@ -179,6 +196,7 @@ export async function refreshCatalog({catalog, searchCatalog, results, fetcher, 
   let offersChanged = 0, newOffers = 0;
   const bySupplier = new Map(results.map(r => [r.s.id, r]));
   // Η συμπληρωματική ανάγνωση είναι περιορισμένη στον χρόνο του job και στον ρυθμό του κοινού fetcher.
+  let flooringQueue = Promise.resolve();
   const enhancedFetcher = {
     ...fetcher,
     get(url, options){
@@ -186,7 +204,11 @@ export async function refreshCatalog({catalog, searchCatalog, results, fetcher, 
       const key = host(url), used = budget.get(key);
       if(used >= 1200) throw new Error('όριο σελίδων προμηθευτή για την εκτέλεση');
       budget.set(key, used + 1);
-      return fetcher.get(url, options);
+      if(!flooringHosts.has(key)) return fetcher.get(url, options);
+      // Η κοινή άδεια καλύπτει ένα αίτημα τη φορά και στα δύο καταστήματα.
+      const pending = flooringQueue.then(() => fetcher.get(url, {...options, stopOn429: true}));
+      flooringQueue = pending.catch(() => {});
+      return pending;
     },
   };
   const budget = new Map();
@@ -229,6 +251,11 @@ export async function refreshCatalog({catalog, searchCatalog, results, fetcher, 
       seen.add(productId);
       const price = priceByUrl.get(key);
       if(price.cents == null || price.conflict){ reject(productId, site, price.url, price.reason); continue; }
+      const expectedUnit = flooringSites.has(site) && catalogUnits.get(productId);
+      if(expectedUnit && expectedUnit !== billingUnit(price.item.unit)){
+        reject(productId, site, price.url, 'identity-or-unit');
+        continue;
+      }
       if(price.fresh) coverage.verified++;
       else coverage.verifiedFromCache++;
       verified.add(productId);

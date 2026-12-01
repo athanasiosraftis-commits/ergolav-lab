@@ -97,7 +97,7 @@ export function createFetcher({cacheDir, ttlMs = 6 * 86400e3, minDelayMs = 2000,
   }
 
   /** GET με όλους τους κανόνες. Επιστρέφει {status, finalUrl, contentType, body, fromCache}. */
-  async function get(url, {accept = 'text/html,application/xhtml+xml', allowStatus = [200, 404, 410]} = {}){
+  async function get(url, {accept = 'text/html,application/xhtml+xml', allowStatus = [200, 404, 410], stopOn429 = false} = {}){
     const u = new URL(url), h = u.hostname;
     if(!safeUrl(u)){ stats.disallowed++; throw new Disallowed(u.href); }
     const s = await host(h);
@@ -133,7 +133,7 @@ export function createFetcher({cacheDir, ttlMs = 6 * 86400e3, minDelayMs = 2000,
         // Σφάλμα που δεν διορθώνεται με επανάληψη (π.χ. headers πάνω από το όριο του Node): καμία νέα προσπάθεια,
         // ώστε να μη στέλνουμε άσκοπα αιτήματα στο site.
         const permanent = err && ['UND_ERR_HEADERS_OVERFLOW', 'UND_ERR_RESPONSE_EXCEEDED_MAX_SIZE'].includes(err.cause?.code);
-        const temporary = !permanent && (err || [500, 502, 504, 429, 503].includes(row.status));
+        const temporary = !permanent && (err || [500, 502, 504, 503].includes(row.status) || row.status === 429 && !stopOn429);
         if(temporary && attempt < retries){
           const retryAfter = row?.retryAfter;
           const seconds = retryAfter != null ? Number(retryAfter) : NaN;

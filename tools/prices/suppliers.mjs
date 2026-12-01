@@ -82,6 +82,16 @@ export const V2_OVERRIDES = {
     '0098C095', '0098C094']})},                      // πρίζες & διακόπτες, υλικά ηλεκτρολογικού πίνακα
 };
 
+/**
+ * Γραπτές άδειες από ιδιοκτήτες καταστημάτων. Το ίδιο το email φυλάσσεται εκτός repo, από τον υπεύθυνο. ΠΟΤΕ όνομα,
+ * email ή τηλέφωνο του ιδιοκτήτη εδώ. scope: τι επιτρέπεται· revoke: ένα email αρκεί για διακοπή.
+ */
+export const PERMISSION_JEROTECH_DAPEDA = Object.freeze({
+  written: '2026-12-01', via: 'email', hosts: ['jerotech.eu', 'dapeda.net'],
+  scope: 'τίτλος, τιμή και σύνδεσμος προς τη σελίδα προϊόντος· εβδομαδιαία ανάγνωση με το ergolav-price-bot, ένα αίτημα τη φορά',
+  revoke: 'με ένα email του ιδιοκτήτη',
+});
+
 // ── Εξειδικευμένοι προμηθευτές ανά ειδικότητα (Βήμα 0, μέτρηση 23/11/2026) ─────────────────────────────────────────
 // ΟΛΟΙ απενεργοποιημένοι και ΕΚΤΟΣ της εβδομαδιαίας εκτέλεσης (δεν τους διαβάζει το run.mjs). Ενεργοποίηση: μετακίνηση
 // στο SUPPLIERS μετά από έλεγχο. Οι «woo-store-api» ενεργοποιούνται χωρίς νέο κώδικα· οι «html» θέλουν adapter.
@@ -126,8 +136,15 @@ export const SPECIALISTS = [
     measured: m('2026-11-23', 'επιτρέπει', 'Store API: 1.384 προϊόντα· 100/100 με regular_price',
       'ρήτρα πν. ιδιοκτησίας (/oroi-proypotheseis/)· τίποτα για bots', 'χαλιά, σοβατεπί PVC, δάπεδα')},
   {id: 'dapeda-net', name: 'Dapeda.net', base_url: 'https://dapeda.net', vat: 'retail-law', enabled: false, trades: ['dapeda'], method: 'html',
-    measured: m('2026-11-23', 'επιτρέπει σελίδες· ΚΛΕΙΣΤΟ το /wp-json/ → όχι Store API', 'Store API υπάρχει (385) αλλά το robots το κλείνει → μόνο adapter σελίδων',
-      'ρήτρα πν. ιδιοκτησίας (/terms/)· τίποτα για bots', 'laminate, SPC, ξύλινα δάπεδα')},
+    permission: PERMISSION_JEROTECH_DAPEDA,
+    measured: m('2026-12-01', 'επιτρέπει σελίδες· ΚΛΕΙΣΤΟ το /wp-json/ → όχι Store API (ξαναμετρήθηκε 01/12: ίδιο)', 'τιμές EUR σε HTML κατηγοριών από το /sitemap_index.xml',
+      'ρήτρα πν. ιδιοκτησίας (/terms/)· ΓΡΑΠΤΗ ΑΔΕΙΑ ιδιοκτήτη με email 01/12/2026', 'laminate, SPC, ξύλινα δάπεδα')},
+  // 01/12/2026: γραπτή άδεια του ιδιοκτήτη (ίδιος με το dapeda.net) → από τους «εκκρεμεί έλεγχος όρων» στους δεκτούς.
+  // Το enabled αφορά μόνο τις λίστες υλικών· ο μεγάλος κατάλογος χρησιμοποιεί το Store API.
+  {id: 'jerotech', name: 'Jerotech', base_url: 'https://jerotech.eu', vat: 'retail-law', enabled: false, trades: ['dapeda'], ...woo(),
+    permission: PERMISSION_JEROTECH_DAPEDA,
+    measured: m('2026-12-01', 'επιτρέπει (User-agent: *, τίποτα κλειστό)· sitemap: /sitemap.xml', 'Store API: 209 προϊόντα· 100/100 με regular_price (23/11)',
+      'ΓΡΑΠΤΗ ΑΔΕΙΑ ιδιοκτήτη με email 01/12/2026 (σελίδα όρων δεν βρέθηκε)', 'SPC, laminate, LVT, σοβατεπί')},
   {id: 'kouremenos', name: 'Kouremenos', base_url: 'https://kouremenos.net', vat: 'retail-law', enabled: false, trades: ['vafes', 'oikodomika'], ...woo(),
     measured: m('2026-11-23', 'χωρίς κανόνες (τίποτα κλειστό)', 'Store API: 751 προϊόντα· 85/100 με regular_price',
       'ρήτρα πν. ιδιοκτησίας· τίποτα για bots', 'πλαστικά/ακρυλικά χρώματα, εργαλεία βαφής')},
@@ -153,9 +170,6 @@ export const SPECIALISTS = [
  * από τον υπεύθυνο (απόφαση 23/11/2026). Δεν τους διαβάζει κανένα εργαλείο.
  */
 export const SPECIALISTS_PENDING_TERMS = [
-  {id: 'jerotech', name: 'Jerotech', base_url: 'https://jerotech.eu', vat: 'retail-law', enabled: false, trades: ['dapeda'], ...woo(),
-    measured: m('2026-11-23', 'επιτρέπει', 'Store API: 209 προϊόντα· 100/100 με regular_price',
-      'σελίδα όρων δεν βρέθηκε από την αρχική (να ελεγχθεί με το χέρι)', 'SPC, laminate, LVT, σοβατεπί')},
   {id: 'homeville', name: 'Homeville', base_url: 'https://homeville.gr', vat: 'retail-law', enabled: false, trades: ['xylourgika'], ...woo(),
     measured: m('2026-11-23', 'επιτρέπει (κλειστό το /*product_cat=*)', 'Store API: 362.933 προϊόντα (πολύ μεγάλο για πλήρη ανάγνωση)',
       'σελίδα όρων δεν βρέθηκε από την αρχική (να ελεγχθεί με το χέρι)', 'κυρίως έπιπλα· λίγα υλικά ξυλουργού')},
