@@ -25,7 +25,7 @@ test('δεν μπαίνουν στην εβδομαδιαία εκτέλεση �
 
 test('απόφαση 23/11: όσοι δεν έχουν σελίδα όρων μένουν εκτός, χωριστά, μέχρι τον έλεγχο με το χέρι', async () => {
   const { SPECIALISTS_PENDING_TERMS } = await import('../tools/prices/suppliers.mjs');
-  assert.deepEqual(SPECIALISTS_PENDING_TERMS.map(s => s.id).sort(), ['balamoti', 'homeville', 'jerotech', 'portes-koufomata', 'pylarinos']);
+  assert.deepEqual(SPECIALISTS_PENDING_TERMS.map(s => s.id).sort(), ['balamoti', 'homeville', 'portes-koufomata', 'pylarinos']);
   for(const s of SPECIALISTS_PENDING_TERMS) assert.equal(s.enabled, false);
   const active = new Set(SPECIALISTS.map(s => s.id));
   for(const s of SPECIALISTS_PENDING_TERMS) assert.ok(!active.has(s.id), s.id);
@@ -41,4 +41,20 @@ test('απόφαση 24/11: στην εβδομαδιαία εκτέλεση Μ�
   for(const s of SPECIALISTS) assert.equal(s.enabled, false, s.id);
   assert.ok(!weekly.includes('pylarinos') && !SPECIALISTS.some(s => s.id === 'pylarinos'));
   for(const id of ['kaxirismonotika', 'oikeiaoikia', 'palousis']) assert.equal(typeof SUPPLIERS.find(s => s.id === id).items, 'function');
+});
+
+test('απόφαση 01/12: Jerotech και Dapeda.net στον μεγάλο κατάλογο με γραπτή άδεια χωρίς προσωπικά στοιχεία', async () => {
+  const { PERMISSION_JEROTECH_DAPEDA } = await import('../tools/prices/suppliers.mjs');
+  const { inactiveCatalogHosts } = await import('../tools/prices/catalog-refresh.mjs');
+  for(const id of ['jerotech', 'dapeda-net']){
+    const s = SPECIALISTS.find(x => x.id === id);
+    assert.ok(s, id);
+    assert.equal(s.enabled, false, id);
+    assert.equal(s.permission, PERMISSION_JEROTECH_DAPEDA, id);
+    assert.match(s.measured.terms, /ΓΡΑΠΤΗ ΑΔΕΙΑ.*01\/12\/2026/, id);
+  }
+  assert.deepEqual(PERMISSION_JEROTECH_DAPEDA.hosts, ['jerotech.eu', 'dapeda.net']);
+  // ούτε όνομα ούτε email/τηλέφωνο του ιδιοκτήτη στον κώδικα
+  assert.doesNotMatch(JSON.stringify(PERMISSION_JEROTECH_DAPEDA), /@|\+?\d{10}/);
+  for(const domain of PERMISSION_JEROTECH_DAPEDA.hosts) assert.equal(inactiveCatalogHosts.has(domain), false);
 });
