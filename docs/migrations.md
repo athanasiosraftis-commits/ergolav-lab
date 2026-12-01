@@ -39,7 +39,7 @@
 | 8 | `20261125000000_tech_prices` | «Τιμές από τεχνικούς» | `tech-prices-rls.sql` | ✓ | ✗ | Θέλει το `tech_price_pepper` στο Vault πριν· το flag μένει κλειστό |
 | 9 | `20261126000000_product_catalog_prices` | Επαληθευμένες τιμές καταλόγου ανά προμηθευτή | `product-catalog-prices-rls.sql` | ✓ | ✓ | PR #40–#43 |
 | 10 | `20261127000000_product_catalog_prices_report_read` | Ανάγνωση των προηγούμενων τιμών από την εβδομαδιαία εργασία | `product-catalog-prices-rls.sql` | ✓ | ✓ | Μετά την 9 |
-| 11 | `20261201000000_definer_grants` | SECURITY DEFINER: `handle_new_user` χωρίς εκτέλεση από το API· `has_password`, `bump_missing_item` μόνο authenticated· σχόλια στους πίνακες μόνο για service_role | `definer-grants.sql` | ? | ? | Security Advisor 1/12· πρώτα dev |
+| 11 | `20261201000000_definer_grants` | SECURITY DEFINER: `handle_new_user` χωρίς εκτέλεση από το API· `has_password`, `bump_missing_item` μόνο authenticated· σχόλια στους πίνακες μόνο για service_role | `definer-grants.sql` | ✓ | ? | Security Advisor 1/12. Dev 1/12: DEFINER GRANTS OK· έφυγαν οι 2 προειδοποιήσεις του `handle_new_user`, μένουν μόνο «authenticated can execute» (σκόπιμα) |
 
 ## Έλεγχος 27/11/2026
 
