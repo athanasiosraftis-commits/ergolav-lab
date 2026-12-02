@@ -814,7 +814,7 @@
    "answers": {
     "job": "element"
    },
-   "source": "existing",
+   "source": "base",
    "task": "plumb-heater-element",
    "title": "Αντικατάσταση αντίστασης θερμοσίφωνα",
    "duration": "ενδεικτικά 1,5–3 ώρες",
@@ -845,13 +845,6 @@
      "plumb-heater-element.handover.1",
      "plumb-heater-element.handover.2"
     ]
-   },
-   "review": {
-    "key": "case:heater:element",
-    "hash": "6a8d1083a11a",
-    "reviewed": true,
-    "reviewer": "Φίλιππος (μαζική έγκριση)",
-    "reviewed_at": "2026-11-18T09:46:54.515Z"
    }
   }
  ],

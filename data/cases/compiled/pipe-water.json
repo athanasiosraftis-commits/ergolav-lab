@@ -87,6 +87,100 @@
    }
   },
   {
+   "id": "pipe-water:renovation.inwall.copper",
+   "label": "Νέο δίκτυο (ανακαίνιση) · Μέσα στον τοίχο ή στο πάτωμα · Χαλκός",
+   "answers": {
+    "scope": "renovation",
+    "route": "inwall",
+    "material": "copper"
+   },
+   "source": "new",
+   "title": "Κατασκευή δικτύου ύδρευσης με ορατούς σωλήνες (χαλκός)",
+   "duration": "ενδεικτικά 1–2 ημέρες για ένα μπάνιο, ανάλογα με τα σημεία νερού",
+   "licensed": false,
+   "sections": {
+    "prerequisites": [
+     "plumb-water-network.prerequisites.1",
+     "pipe.prerequisites.exposed-route",
+     "plumb-water-network.prerequisites.3"
+    ],
+    "preparation": [
+     "plumb-water-network.preparation.1",
+     "plumb-water-network.preparation.3"
+    ],
+    "steps": [
+     "pipe.steps.exposed-clips",
+     "pipe.steps.join-metal",
+     "plumb-water-network.steps.3",
+     "plumb-water-network.steps.4",
+     "pipe.steps.insulate-hot"
+    ],
+    "checks": [
+     "plumb-water-network.checks.1",
+     "plumb-water-network.checks.2",
+     "plumb-water-network.checks.3"
+    ],
+    "handover": [
+     "pipe.handover.clean",
+     "pipe.handover.valves"
+    ]
+   },
+   "review": {
+    "key": "case:pipe-water:renovation.inwall.copper",
+    "hash": "53acb88b72db",
+    "reviewed": false,
+    "reviewer": null,
+    "reviewed_at": null
+   }
+  },
+  {
+   "id": "pipe-water:renovation.inwall.galvanized",
+   "label": "Νέο δίκτυο (ανακαίνιση) · Μέσα στον τοίχο ή στο πάτωμα · Γαλβανιζέ",
+   "answers": {
+    "scope": "renovation",
+    "route": "inwall",
+    "material": "galvanized"
+   },
+   "source": "new",
+   "title": "Κατασκευή δικτύου ύδρευσης με ορατούς σωλήνες (γαλβανιζέ)",
+   "duration": "ενδεικτικά 1–2 ημέρες για ένα μπάνιο, ανάλογα με τα σημεία νερού",
+   "licensed": false,
+   "sections": {
+    "prerequisites": [
+     "plumb-water-network.prerequisites.1",
+     "pipe.prerequisites.exposed-route",
+     "plumb-water-network.prerequisites.3"
+    ],
+    "preparation": [
+     "plumb-water-network.preparation.1",
+     "plumb-water-network.preparation.3"
+    ],
+    "steps": [
+     "pipe.steps.exposed-clips",
+     "pipe.steps.join-metal",
+     "plumb-water-network.steps.3",
+     "plumb-water-network.steps.4",
+     "pipe.steps.insulate-hot"
+    ],
+    "checks": [
+     "plumb-water-network.checks.1",
+     "plumb-water-network.checks.2",
+     "plumb-water-network.checks.3"
+    ],
+    "handover": [
+     "pipe.handover.clean",
+     "pipe.handover.valves"
+    ]
+   },
+   "review": {
+    "key": "case:pipe-water:renovation.inwall.galvanized",
+    "hash": "c4f06a706caf",
+    "reviewed": false,
+    "reviewer": null,
+    "reviewed_at": null
+   }
+  },
+  {
    "id": "pipe-water:renovation.exposed.multilayer",
    "label": "Νέο δίκτυο (ανακαίνιση) · Εξωτερικά (φαίνονται) · Πολυστρωματικός",
    "answers": {
@@ -178,6 +272,100 @@
     "reviewed": true,
     "reviewer": "Φίλιππος (μαζική έγκριση)",
     "reviewed_at": "2026-11-18T09:46:54.515Z"
+   }
+  },
+  {
+   "id": "pipe-water:renovation.exposed.copper",
+   "label": "Νέο δίκτυο (ανακαίνιση) · Εξωτερικά (φαίνονται) · Χαλκός",
+   "answers": {
+    "scope": "renovation",
+    "route": "exposed",
+    "material": "copper"
+   },
+   "source": "new",
+   "title": "Κατασκευή δικτύου ύδρευσης με ορατούς σωλήνες (χαλκός)",
+   "duration": "ενδεικτικά 1–2 ημέρες για ένα μπάνιο, ανάλογα με τα σημεία νερού",
+   "licensed": false,
+   "sections": {
+    "prerequisites": [
+     "plumb-water-network.prerequisites.1",
+     "pipe.prerequisites.exposed-route",
+     "plumb-water-network.prerequisites.3"
+    ],
+    "preparation": [
+     "plumb-water-network.preparation.1",
+     "plumb-water-network.preparation.3"
+    ],
+    "steps": [
+     "pipe.steps.exposed-clips",
+     "pipe.steps.join-metal",
+     "plumb-water-network.steps.3",
+     "plumb-water-network.steps.4",
+     "pipe.steps.insulate-hot"
+    ],
+    "checks": [
+     "plumb-water-network.checks.1",
+     "plumb-water-network.checks.2",
+     "plumb-water-network.checks.3"
+    ],
+    "handover": [
+     "pipe.handover.clean",
+     "pipe.handover.valves"
+    ]
+   },
+   "review": {
+    "key": "case:pipe-water:renovation.exposed.copper",
+    "hash": "53acb88b72db",
+    "reviewed": false,
+    "reviewer": null,
+    "reviewed_at": null
+   }
+  },
+  {
+   "id": "pipe-water:renovation.exposed.galvanized",
+   "label": "Νέο δίκτυο (ανακαίνιση) · Εξωτερικά (φαίνονται) · Γαλβανιζέ",
+   "answers": {
+    "scope": "renovation",
+    "route": "exposed",
+    "material": "galvanized"
+   },
+   "source": "new",
+   "title": "Κατασκευή δικτύου ύδρευσης με ορατούς σωλήνες (γαλβανιζέ)",
+   "duration": "ενδεικτικά 1–2 ημέρες για ένα μπάνιο, ανάλογα με τα σημεία νερού",
+   "licensed": false,
+   "sections": {
+    "prerequisites": [
+     "plumb-water-network.prerequisites.1",
+     "pipe.prerequisites.exposed-route",
+     "plumb-water-network.prerequisites.3"
+    ],
+    "preparation": [
+     "plumb-water-network.preparation.1",
+     "plumb-water-network.preparation.3"
+    ],
+    "steps": [
+     "pipe.steps.exposed-clips",
+     "pipe.steps.join-metal",
+     "plumb-water-network.steps.3",
+     "plumb-water-network.steps.4",
+     "pipe.steps.insulate-hot"
+    ],
+    "checks": [
+     "plumb-water-network.checks.1",
+     "plumb-water-network.checks.2",
+     "plumb-water-network.checks.3"
+    ],
+    "handover": [
+     "pipe.handover.clean",
+     "pipe.handover.valves"
+    ]
+   },
+   "review": {
+    "key": "case:pipe-water:renovation.exposed.galvanized",
+    "hash": "c4f06a706caf",
+    "reviewed": false,
+    "reviewer": null,
+    "reviewed_at": null
    }
   },
   {
@@ -279,6 +467,104 @@
    }
   },
   {
+   "id": "pipe-water:extend.inwall.copper",
+   "label": "Προέκταση ή μεταφορά σημείου · Μέσα στον τοίχο ή στο πάτωμα · Χαλκός",
+   "answers": {
+    "scope": "extend",
+    "route": "inwall",
+    "material": "copper"
+   },
+   "source": "new",
+   "title": "Προέκταση ή μεταφορά σημείου νερού μέσα στον τοίχο (χαλκός)",
+   "duration": "ενδεικτικά 3–6 ώρες ανά σημείο, χωρίς την αποκατάσταση πλακιδίων ή σοβά",
+   "licensed": false,
+   "sections": {
+    "prerequisites": [
+     "pipe.prerequisites.extend-point",
+     "pipe.prerequisites.existing-pipe",
+     "pipe.prerequisites.repair-finish"
+    ],
+    "preparation": [
+     "plumb-water-network.preparation.1",
+     "plumb-water-network.preparation.2",
+     "pipe.preparation.expose-join"
+    ],
+    "steps": [
+     "pipe.steps.tie-in",
+     "plumb-water-network.steps.1",
+     "pipe.steps.join-metal",
+     "plumb-water-network.steps.3",
+     "plumb-water-network.steps.4",
+     "plumb-water-network.steps.5"
+    ],
+    "checks": [
+     "pipe.checks.tie-in-dry",
+     "plumb-water-network.checks.1",
+     "plumb-water-network.checks.2"
+    ],
+    "handover": [
+     "plumb-water-network.handover.1",
+     "plumb-water-network.handover.2"
+    ]
+   },
+   "review": {
+    "key": "case:pipe-water:extend.inwall.copper",
+    "hash": "b1dad92dc185",
+    "reviewed": false,
+    "reviewer": null,
+    "reviewed_at": null
+   }
+  },
+  {
+   "id": "pipe-water:extend.inwall.galvanized",
+   "label": "Προέκταση ή μεταφορά σημείου · Μέσα στον τοίχο ή στο πάτωμα · Γαλβανιζέ",
+   "answers": {
+    "scope": "extend",
+    "route": "inwall",
+    "material": "galvanized"
+   },
+   "source": "new",
+   "title": "Προέκταση ή μεταφορά σημείου νερού μέσα στον τοίχο (γαλβανιζέ)",
+   "duration": "ενδεικτικά 3–6 ώρες ανά σημείο, χωρίς την αποκατάσταση πλακιδίων ή σοβά",
+   "licensed": false,
+   "sections": {
+    "prerequisites": [
+     "pipe.prerequisites.extend-point",
+     "pipe.prerequisites.existing-pipe",
+     "pipe.prerequisites.repair-finish"
+    ],
+    "preparation": [
+     "plumb-water-network.preparation.1",
+     "plumb-water-network.preparation.2",
+     "pipe.preparation.expose-join"
+    ],
+    "steps": [
+     "pipe.steps.tie-in",
+     "plumb-water-network.steps.1",
+     "pipe.steps.join-metal",
+     "plumb-water-network.steps.3",
+     "plumb-water-network.steps.4",
+     "plumb-water-network.steps.5"
+    ],
+    "checks": [
+     "pipe.checks.tie-in-dry",
+     "plumb-water-network.checks.1",
+     "plumb-water-network.checks.2"
+    ],
+    "handover": [
+     "plumb-water-network.handover.1",
+     "plumb-water-network.handover.2"
+    ]
+   },
+   "review": {
+    "key": "case:pipe-water:extend.inwall.galvanized",
+    "hash": "44fc8c47e82a",
+    "reviewed": false,
+    "reviewer": null,
+    "reviewed_at": null
+   }
+  },
+  {
    "id": "pipe-water:extend.exposed.multilayer",
    "label": "Προέκταση ή μεταφορά σημείου · Εξωτερικά (φαίνονται) · Πολυστρωματικός",
    "answers": {
@@ -368,6 +654,98 @@
     "reviewed": true,
     "reviewer": "Φίλιππος (μαζική έγκριση)",
     "reviewed_at": "2026-11-18T09:46:54.515Z"
+   }
+  },
+  {
+   "id": "pipe-water:extend.exposed.copper",
+   "label": "Προέκταση ή μεταφορά σημείου · Εξωτερικά (φαίνονται) · Χαλκός",
+   "answers": {
+    "scope": "extend",
+    "route": "exposed",
+    "material": "copper"
+   },
+   "source": "new",
+   "title": "Προέκταση ή μεταφορά σημείου νερού με ορατό σωλήνα (χαλκός)",
+   "duration": "ενδεικτικά 3–6 ώρες ανά σημείο, χωρίς την αποκατάσταση πλακιδίων ή σοβά",
+   "licensed": false,
+   "sections": {
+    "prerequisites": [
+     "pipe.prerequisites.extend-point",
+     "pipe.prerequisites.existing-pipe"
+    ],
+    "preparation": [
+     "plumb-water-network.preparation.1",
+     "pipe.preparation.expose-join"
+    ],
+    "steps": [
+     "pipe.steps.tie-in",
+     "pipe.steps.exposed-clips",
+     "pipe.steps.join-metal",
+     "plumb-water-network.steps.3",
+     "plumb-water-network.steps.4"
+    ],
+    "checks": [
+     "pipe.checks.tie-in-dry",
+     "plumb-water-network.checks.1",
+     "plumb-water-network.checks.2"
+    ],
+    "handover": [
+     "pipe.handover.clean",
+     "pipe.handover.valves"
+    ]
+   },
+   "review": {
+    "key": "case:pipe-water:extend.exposed.copper",
+    "hash": "b4262c4dcec2",
+    "reviewed": false,
+    "reviewer": null,
+    "reviewed_at": null
+   }
+  },
+  {
+   "id": "pipe-water:extend.exposed.galvanized",
+   "label": "Προέκταση ή μεταφορά σημείου · Εξωτερικά (φαίνονται) · Γαλβανιζέ",
+   "answers": {
+    "scope": "extend",
+    "route": "exposed",
+    "material": "galvanized"
+   },
+   "source": "new",
+   "title": "Προέκταση ή μεταφορά σημείου νερού με ορατό σωλήνα (γαλβανιζέ)",
+   "duration": "ενδεικτικά 3–6 ώρες ανά σημείο, χωρίς την αποκατάσταση πλακιδίων ή σοβά",
+   "licensed": false,
+   "sections": {
+    "prerequisites": [
+     "pipe.prerequisites.extend-point",
+     "pipe.prerequisites.existing-pipe"
+    ],
+    "preparation": [
+     "plumb-water-network.preparation.1",
+     "pipe.preparation.expose-join"
+    ],
+    "steps": [
+     "pipe.steps.tie-in",
+     "pipe.steps.exposed-clips",
+     "pipe.steps.join-metal",
+     "plumb-water-network.steps.3",
+     "plumb-water-network.steps.4"
+    ],
+    "checks": [
+     "pipe.checks.tie-in-dry",
+     "plumb-water-network.checks.1",
+     "plumb-water-network.checks.2"
+    ],
+    "handover": [
+     "pipe.handover.clean",
+     "pipe.handover.valves"
+    ]
+   },
+   "review": {
+    "key": "case:pipe-water:extend.exposed.galvanized",
+    "hash": "ade4dee921a9",
+    "reviewed": false,
+    "reviewer": null,
+    "reviewed_at": null
    }
   },
   {
@@ -463,6 +841,98 @@
    }
   },
   {
+   "id": "pipe-water:leak.inwall.copper",
+   "label": "Επισκευή διαρροής · Μέσα στον τοίχο ή στο πάτωμα · Χαλκός",
+   "answers": {
+    "scope": "leak",
+    "route": "inwall",
+    "material": "copper"
+   },
+   "source": "new",
+   "title": "Επισκευή διαρροής σωλήνα νερού μέσα στον τοίχο ή στο δάπεδο (χαλκός)",
+   "duration": "ενδεικτικά 2–5 ώρες, χωρίς την αποκατάσταση πλακιδίων ή σοβά",
+   "licensed": false,
+   "sections": {
+    "prerequisites": [
+     "pipe.prerequisites.leak-locate",
+     "pipe.prerequisites.repair-finish"
+    ],
+    "preparation": [
+     "pipe.preparation.shut-drain",
+     "pipe.preparation.open-spot"
+    ],
+    "steps": [
+     "pipe.steps.cut-damaged",
+     "pipe.steps.splice",
+     "pipe.steps.join-metal",
+     "plumb-water-network.steps.4",
+     "plumb-water-network.steps.5"
+    ],
+    "checks": [
+     "pipe.checks.meter",
+     "pipe.checks.tie-in-dry",
+     "plumb-water-network.checks.1"
+    ],
+    "handover": [
+     "pipe.handover.repair-note",
+     "plumb-water-network.handover.2"
+    ]
+   },
+   "review": {
+    "key": "case:pipe-water:leak.inwall.copper",
+    "hash": "26db2eab751d",
+    "reviewed": false,
+    "reviewer": null,
+    "reviewed_at": null
+   }
+  },
+  {
+   "id": "pipe-water:leak.inwall.galvanized",
+   "label": "Επισκευή διαρροής · Μέσα στον τοίχο ή στο πάτωμα · Γαλβανιζέ",
+   "answers": {
+    "scope": "leak",
+    "route": "inwall",
+    "material": "galvanized"
+   },
+   "source": "new",
+   "title": "Επισκευή διαρροής σωλήνα νερού μέσα στον τοίχο ή στο δάπεδο (γαλβανιζέ)",
+   "duration": "ενδεικτικά 2–5 ώρες, χωρίς την αποκατάσταση πλακιδίων ή σοβά",
+   "licensed": false,
+   "sections": {
+    "prerequisites": [
+     "pipe.prerequisites.leak-locate",
+     "pipe.prerequisites.repair-finish"
+    ],
+    "preparation": [
+     "pipe.preparation.shut-drain",
+     "pipe.preparation.open-spot"
+    ],
+    "steps": [
+     "pipe.steps.cut-damaged",
+     "pipe.steps.splice",
+     "pipe.steps.join-metal",
+     "plumb-water-network.steps.4",
+     "plumb-water-network.steps.5"
+    ],
+    "checks": [
+     "pipe.checks.meter",
+     "pipe.checks.tie-in-dry",
+     "plumb-water-network.checks.1"
+    ],
+    "handover": [
+     "pipe.handover.repair-note",
+     "plumb-water-network.handover.2"
+    ]
+   },
+   "review": {
+    "key": "case:pipe-water:leak.inwall.galvanized",
+    "hash": "5f5ccecd5698",
+    "reviewed": false,
+    "reviewer": null,
+    "reviewed_at": null
+   }
+  },
+  {
    "id": "pipe-water:leak.exposed.multilayer",
    "label": "Επισκευή διαρροής · Εξωτερικά (φαίνονται) · Πολυστρωματικός",
    "answers": {
@@ -550,6 +1020,96 @@
     "reviewed": true,
     "reviewer": "Φίλιππος (μαζική έγκριση)",
     "reviewed_at": "2026-11-18T09:46:54.515Z"
+   }
+  },
+  {
+   "id": "pipe-water:leak.exposed.copper",
+   "label": "Επισκευή διαρροής · Εξωτερικά (φαίνονται) · Χαλκός",
+   "answers": {
+    "scope": "leak",
+    "route": "exposed",
+    "material": "copper"
+   },
+   "source": "new",
+   "title": "Επισκευή διαρροής σωλήνα νερού σε ορατό σωλήνα (χαλκός)",
+   "duration": "ενδεικτικά 1–3 ώρες",
+   "licensed": false,
+   "sections": {
+    "prerequisites": [
+     "pipe.prerequisites.leak-locate",
+     "pipe.prerequisites.access"
+    ],
+    "preparation": [
+     "pipe.preparation.shut-drain",
+     "pipe.preparation.protect"
+    ],
+    "steps": [
+     "pipe.steps.cut-damaged",
+     "pipe.steps.splice",
+     "pipe.steps.join-metal",
+     "pipe.steps.reclip"
+    ],
+    "checks": [
+     "pipe.checks.meter",
+     "pipe.checks.tie-in-dry",
+     "pipe.checks.flow"
+    ],
+    "handover": [
+     "pipe.handover.repair-note",
+     "pipe.handover.clean"
+    ]
+   },
+   "review": {
+    "key": "case:pipe-water:leak.exposed.copper",
+    "hash": "c4bfa6ca5323",
+    "reviewed": false,
+    "reviewer": null,
+    "reviewed_at": null
+   }
+  },
+  {
+   "id": "pipe-water:leak.exposed.galvanized",
+   "label": "Επισκευή διαρροής · Εξωτερικά (φαίνονται) · Γαλβανιζέ",
+   "answers": {
+    "scope": "leak",
+    "route": "exposed",
+    "material": "galvanized"
+   },
+   "source": "new",
+   "title": "Επισκευή διαρροής σωλήνα νερού σε ορατό σωλήνα (γαλβανιζέ)",
+   "duration": "ενδεικτικά 1–3 ώρες",
+   "licensed": false,
+   "sections": {
+    "prerequisites": [
+     "pipe.prerequisites.leak-locate",
+     "pipe.prerequisites.access"
+    ],
+    "preparation": [
+     "pipe.preparation.shut-drain",
+     "pipe.preparation.protect"
+    ],
+    "steps": [
+     "pipe.steps.cut-damaged",
+     "pipe.steps.splice",
+     "pipe.steps.join-metal",
+     "pipe.steps.reclip"
+    ],
+    "checks": [
+     "pipe.checks.meter",
+     "pipe.checks.tie-in-dry",
+     "pipe.checks.flow"
+    ],
+    "handover": [
+     "pipe.handover.repair-note",
+     "pipe.handover.clean"
+    ]
+   },
+   "review": {
+    "key": "case:pipe-water:leak.exposed.galvanized",
+    "hash": "e4c92caa7b49",
+    "reviewed": false,
+    "reviewer": null,
+    "reviewed_at": null
    }
   }
  ],
@@ -872,6 +1432,20 @@
     "reviewed": true,
     "reviewer": "Φίλιππος (μαζική έγκριση)",
     "reviewed_at": "2026-11-18T09:46:54.515Z"
+   }
+  },
+  "pipe.steps.join-metal": {
+   "section": "steps",
+   "n": "Χρησιμοποιούμε εξαρτήματα κατάλληλα για το μέταλλο, τη διάμετρο και το δίκτυο. Στις μεταβάσεις μεταξύ υλικών χρησιμοποιούμε συμβατό μεταβατικό εξάρτημα.",
+   "s": "Βάζουμε εξαρτήματα που κάνουν για τον μεταλλικό σωλήνα και ειδικό σύνδεσμο όταν αλλάζει το υλικό.",
+   "c": "Συμβατές ενώσεις και μεταβατικά για τον μεταλλικό σωλήνα.",
+   "source": "new",
+   "review": {
+    "key": "sc:pipe.steps.join-metal",
+    "hash": "3d2fd57ee4a1",
+    "reviewed": false,
+    "reviewer": null,
+    "reviewed_at": null
    }
   },
   "pipe.steps.join-ppr": {

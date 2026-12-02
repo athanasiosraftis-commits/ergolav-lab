@@ -118,10 +118,24 @@ test('προϊόντα χρήστη: πολύ γενικό όνομα δεν α�
 test('κατάλογος: κάθε παραλλαγή μπαίνει, με κανόνα ή με λόγο· κάθε προϊόν έχει μοναδικό κλειδί', () => {
   assert.ok(CAT.length >= 100);
   assert.ok(CAT.every(p => p.kind !== 'product' || p.rule), 'κάθε προϊόν λιανικής έχει κανόνα');
-  assert.deepEqual([...new Set(CAT.map(p => p.kind))].sort(), ['per-area', 'product', 'service']);
+  assert.deepEqual([...new Set(CAT.map(p => p.kind))].sort(), ['per-area', 'product', 'service', 'too-generic']);
+  assert.ok(CAT.every(p => p.kind !== 'too-generic' || (!p.rule && p.reason)), 'κάθε εκκρεμότητα έχει λόγο');
   const keys = CAT.filter(p => p.rule).map(p => specFor(p, p.rule).key);
   assert.equal(new Set(keys).size, keys.length);
   assert.equal(new Set(CAT.map(p => p.ref)).size, CAT.length, 'μοναδικό ref = priceKey της εφαρμογής');
+});
+
+test('οι ενδεικτικές τιμές υδραυλικού μένουν διαθέσιμες χωρίς κανόνα προμηθευτή', () => {
+  for(const rows of [CAT, catalogProducts(undefined, {v2: true})]){
+    const pending = rows.filter(p => p.kind === 'too-generic');
+    assert.equal(pending.length, 34);
+    for(const [ref, cents] of [['pipe|ΚΩΔ. 40415', 650], ['sleeve|ΚΩΔ. 28001', 230]]){
+      const row = pending.find(p => p.ref === ref);
+      assert.equal(row?.catalogCents, cents);
+      assert.equal(row.rule, null);
+    }
+    assert.ok(rows.find(p => p.ref === 'ballvalve|ΚΩΔ. 26112').rule);
+  }
 });
 
 test('συσκευασίες: μήκος και πλήθος μόνο όταν γράφονται χωρίς αμφισημία', () => {
