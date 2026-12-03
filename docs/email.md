@@ -105,10 +105,14 @@ ergolav-dev → **Authentication → Users → Add user → Create new user** μ
 | Πάροχος (dev) | Εισερχόμενα | SPF | DKIM | DMARC | Χρόνος (″) | Ημερομηνία |
 |---|---|---|---|---|---|---|
 | dev Gmail | ✓ Κύρια | PASS | PASS (`mail.ergolav.app`) | PASS (p=none) | 8 (Gmail: «0 δευτ. από την παραλαβή») | 2/12 01:47 |
-| dev Outlook | | | | | | |
+| dev Outlook | ✗ Ανεπιθύμητα (SCL 5, `SpamFilterAuthJ`) | pass | pass (`mail.ergolav.app`) | pass, compauth pass | 8 | 3/12 17:24 UTC |
 
 Dev Gmail 2/12: TLS 1.3 μέχρι το Gmail. Το Resend προσθέτει μόνο του και απλό κείμενο (`multipart/alternative`), κάτι που
 βοηθά στα φίλτρα spam. Return-Path `…@rsend.mail.ergolav.app`.
+
+Dev Outlook 3/12: όλα pass, αλλά **Ανεπιθύμητα** (SCL 5). Αιτία: η ηλικία, όχι οι ρυθμίσεις. Το `ergolav.app`
+καταχωρίστηκε 25/11/2026 και το `mail.ergolav.app` στέλνει από 2/12, ενώ το Outlook.com δεν εμπιστεύεται νέους αποστολείς.
+Στο prod, 26′ αργότερα, το Outlook έβαλε τα email στα Εισερχόμενα (SCL 1). Παρακολουθούμε τις πρώτες εβδομάδες.
 
 ### Prod (μέσα από την εφαρμογή, σε ιδιωτικό παράθυρο)
 
@@ -120,10 +124,13 @@ Dev Gmail 2/12: TLS 1.3 μέχρι το Gmail. Το Resend προσθέτει μ
 4. Headers όπως πάνω, και ο χρόνος.
 5. Καθάρισμα: **Διαγραφή λογαριασμού** από την εφαρμογή, και για τους δύο λογαριασμούς δοκιμής.
 
+Διευθύνσεις δοκιμής: το Gmail και το Outlook δέχονται `όνομα+κάτι@…`. Το email φτάνει στο ίδιο γραμματοκιβώτιο, αλλά για
+την εφαρμογή είναι νέος λογαριασμός (3/12: `…+prod1@gmail.com`, `ergolavtest+prod1@outlook.com`).
+
 | Πάροχος | Εγγραφή: εισερχόμενα | Reset: εισερχόμενα | SPF | DKIM | DMARC | Χρόνος (″) | Ημερομηνία |
 |---|---|---|---|---|---|---|---|
-| Gmail | | | | | | | |
-| Outlook | | | | | | | |
+| Gmail | ✓ Κύρια | ✓ Κύρια | PASS | PASS (`mail.ergolav.app`) | PASS (p=none) | 7–10 | 3/12 17:49 UTC |
+| Outlook | ✓ Εισερχόμενα (SCL 1, `dest:I`) | ✓ Εισερχόμενα | pass | pass (`mail.ergolav.app`) | pass, compauth pass | 7–10 | 3/12 17:50 UTC |
 
 **Αν πάει στα spam:** «Δεν είναι ανεπιθύμητο» και έλεγχος των headers. Αν κάποιο από τα τρία δεν είναι PASS, το πρόβλημα
 είναι στο DNS (βήμα 1). Αν είναι και τα τρία PASS, φταίει η φήμη του νέου domain, που χτίζεται τις πρώτες μέρες με λίγο και
