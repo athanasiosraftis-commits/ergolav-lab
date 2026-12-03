@@ -1,6 +1,6 @@
 // Ελέγχει το robots.txt κάθε υποψήφιου site για τον ergolav-catalog-bot (ένα αίτημα ανά site).
 // Χρήση: node tools/catalog/robots-check.mjs domain1 domain2 … > out.json
-export const UA = 'ergolav-catalog-bot/0.1 (+https://github.com/aggelosemiris/ergolav-lab)';
+export const UA = 'ergolav-catalog-bot/0.1 (+https://github.com/ergolav/ergolav-lab)';
 const BOT = 'ergolav-catalog-bot';
 
 /** Ομάδες κανόνων του robots.txt: [{agents:[…], rules:[{allow, path}], delay}] */
