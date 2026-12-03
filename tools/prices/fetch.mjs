@@ -9,7 +9,7 @@ import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node
 import {parseRobots, groupFor, allowed} from '../catalog/robots-check.mjs';
 
 export const BOT = 'ergolav-price-bot';
-export const UA = `${BOT}/1.0 (+https://github.com/aggelosemiris/ergolav-lab)`;
+export const UA = `${BOT}/1.0 (+https://github.com/ergolav/ergolav-lab)`;
 export class Disallowed extends Error { constructor(url){ super('robots.txt: ' + withoutUrlDetails(url)); this.name = 'Disallowed'; } }
 export class Blocked extends Error { constructor(host, why){ super(`${host}: ${why}`); this.name = 'Blocked'; this.host = host; } }
 
